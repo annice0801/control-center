@@ -26,9 +26,9 @@ export default function ModuleGraph() {
               return (
                 <line
                   key={a + b} x1={pos[a].x} y1={pos[a].y} x2={pos[b].x} y2={pos[b].y}
-                  stroke={on ? "#f87171" : "#334155"} strokeWidth={on ? 0.6 : 0.3}
+                  stroke={on ? "#f87171" : "var(--color-slate-700)"} strokeWidth={on ? 0.6 : 0.3}
                   strokeDasharray={on ? "1.5 1" : undefined} vectorEffect="non-scaling-stroke"
-                  style={{ strokeWidth: on ? 2 : 1 }}
+                  style={{ strokeWidth: on ? 2 : 1, opacity: on ? 1 : 0.6 }}
                   className={on ? "cc-dash" : ""}
                 />
               );

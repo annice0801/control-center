@@ -15,11 +15,11 @@ const MAX_IMG = 3 * 1024 * 1024;
 
 // Jira 卡片詳情：🚩 Flag 阻塞 + @PM、留言 / 截圖 / 決策、完整歷程
 export default function CardDrawer() {
-  const { card, closeCard, tasks } = useStore();
+  const { card, closeCard, tasks, theme } = useStore();
   const task = tasks.find((t) => t.key === card?.key);
   if (!card || !task) return null;
   return (
-    <div className="fixed inset-0 z-[60] flex justify-end bg-black/40 backdrop-blur-[2px]" onClick={closeCard}>
+    <div data-theme={theme} className="fixed inset-0 z-[60] flex justify-end bg-black/40 backdrop-blur-[2px]" onClick={closeCard}>
       <aside
         key={card.key}
         onClick={(e) => e.stopPropagation()}

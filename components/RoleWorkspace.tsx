@@ -7,6 +7,7 @@ import {
   isOverdue, isThisWeek, moduleHealth, partProgress, statusOf, tasksForRole, type Part, type RoleId, type Task,
 } from "@/lib/data";
 import TopBar from "./TopBar";
+import ThemedPage from "./ThemedPage";
 import ModuleGraph from "./ModuleGraph";
 import UnifiedWorkspace from "./UnifiedWorkspace";
 import { AssigneeMatrix, DueThisWeek, EventLog, FlagInbox } from "./TaskViews";
@@ -19,8 +20,8 @@ export default function RoleWorkspace({ roleId }: { roleId: RoleId }) {
   const scoped = tasksForRole(tasks, roleId);
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,#13233f_0%,#070b14_55%)] text-white">
-      <TopBar back={{ href: "/", label: "回到展間" }} />
+    <ThemedPage>
+      <TopBar back={{ href: "/", label: "回到展間" }} themeToggle />
 
       <main className="mx-auto max-w-[1500px] space-y-4 p-4 sm:p-6">
         {/* 職位切換 */}
@@ -58,7 +59,7 @@ export default function RoleWorkspace({ roleId }: { roleId: RoleId }) {
           </>
         )}
       </main>
-    </div>
+    </ThemedPage>
   );
 }
 
