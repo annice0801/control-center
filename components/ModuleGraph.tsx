@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useStore } from "@/lib/store";
+import RelatedDocs from "./RelatedDocs";
 import { EDGES, HEALTH_COLOR, MODULES, downstreamOf, jqlOf, moduleHealth, moduleName, type ModuleId } from "@/lib/data";
 import { Panel, Ring, StatusPill } from "./ui";
 
@@ -16,7 +17,7 @@ export default function ModuleGraph() {
   return (
     <Panel
       title="模組健康度 × 影響範圍"
-      right={<span className="text-[11px] text-slate-500">點選模組 → 亮起受牽連的下游</span>}
+      right={<span className="text-xs text-slate-500">點選模組 → 亮起受牽連的下游</span>}
     >
       <div className="grid gap-4 xl:grid-cols-[1fr_260px]">
         <div className="relative h-[340px] rounded-xl bg-slate-950/60">
@@ -49,11 +50,11 @@ export default function ModuleGraph() {
                 <span className={`rounded-full ${isSel ? "ring-2 ring-sky-400 ring-offset-2 ring-offset-slate-950" : isDown ? "ring-2 ring-red-400/70 ring-offset-2 ring-offset-slate-950" : ""}`}>
                   <Ring pct={h.pct} size={38} stroke={4} color={HEALTH_COLOR[h.level]} pulse={h.level !== "ok"} />
                 </span>
-                <span className={`mt-1 whitespace-nowrap rounded px-1 text-[10px] ${isDown ? "bg-red-500/20 text-red-200" : "text-slate-300"}`}>{m.name}</span>
+                <span className={`mt-1 whitespace-nowrap rounded px-1 text-xs ${isDown ? "bg-red-500/20 text-red-200" : "text-slate-300"}`}>{m.name}</span>
               </button>
             );
           })}
-          <div className="absolute bottom-2 left-3 flex gap-3 text-[10px] text-slate-400">
+          <div className="absolute bottom-2 left-3 flex gap-3 text-xs text-slate-400">
             {(["ok", "warn", "risk"] as const).map((l) => (
               <span key={l} className="flex items-center gap-1">
                 <span className="h-2 w-2 rounded-full" style={{ background: HEALTH_COLOR[l] }} />
@@ -67,7 +68,7 @@ export default function ModuleGraph() {
           {sel ? (
             <>
               <div className="text-sm font-semibold text-white">{moduleName(sel)}</div>
-              <code className="mt-1 block rounded bg-slate-950/70 px-2 py-1.5 font-mono text-[10px] text-sky-300">{jqlOf(sel)}</code>
+              <code className="mt-1 block rounded bg-slate-950/70 px-2 py-1.5 font-mono text-xs text-sky-300">{jqlOf(sel)}</code>
               <div className="mt-3 font-medium text-slate-300">受影響下游（{down.size}）</div>
               <div className="mt-1 flex flex-wrap gap-1">
                 {down.size ? [...down].map((d) => (
@@ -84,6 +85,7 @@ export default function ModuleGraph() {
                   </li>
                 ))}
               </ul>
+              <div className="mt-4"><RelatedDocs module={sel} compact /></div>
             </>
           ) : (
             <p className="text-slate-500">選一個模組查看 JQL 查詢結果與影響範圍。Jira 的 Linked Issues 只有文字清單，這裡直接把整條下游鏈亮出來。</p>

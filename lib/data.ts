@@ -17,25 +17,25 @@ export const statusOf = (id: StatusId) => STATUSES.find((s) => s.id === id)!;
 export type RoleId =
   | "gm" | "pm" | "projm" | "hw" | "sw" | "release" | "purchasing" | "sales" | "audit" | "hr";
 
-export const ROLES: {
+const EV_ROLES: {
   id: RoleId; title: string; en: string; icon: string; person: string;
   scope: RoleId[] | "all"; tools: string[]; desc: string;
 }[] = [
-  { id: "gm", title: "總經理", en: "General Manager", icon: "★", person: "周國強", scope: "all", tools: ["Jira", "Oracle ERP", "Confluence"], desc: "全公司進度、風險與發版總覽" },
-  { id: "pm", title: "產品經理", en: "Product Manager", icon: "◆", person: "林雅婷", scope: ["pm", "sw", "hw"], tools: ["Jira", "Confluence", "Rovo"], desc: "需求、驗收標準與功能進度" },
-  { id: "projm", title: "專案經理", en: "Project Manager", icon: "▦", person: "陳柏翰", scope: "all", tools: ["Jira", "Confluence", "GitLab"], desc: "里程碑、負責人 × 狀態、影響範圍" },
-  { id: "hw", title: "硬體工程師", en: "Hardware Engineer", icon: "⚙", person: "王志明", scope: ["hw"], tools: ["Jira", "Oracle PLM", "Confluence"], desc: "零件開發、驗證與 BOM" },
-  { id: "sw", title: "軟體工程師", en: "Software Engineer", icon: "</>", person: "張家豪", scope: ["sw"], tools: ["Jira", "GitLab", "GitHub", "Red Hat OpenShift"], desc: "看板、MR、CI 與自動化流轉" },
-  { id: "release", title: "Tech Lead / 發版", en: "Release Manager", icon: "⇪", person: "楊子軒", scope: ["sw", "release"], tools: ["Jira", "GitLab", "JFrog Xray", "Confluence"], desc: "跨工具聚合工作台與核准發版" },
-  { id: "purchasing", title: "採購", en: "Procurement", icon: "⛁", person: "劉建宏", scope: ["purchasing", "hw"], tools: ["Oracle ERP", "Jira"], desc: "採購單、交期與供應商風險" },
-  { id: "sales", title: "業務", en: "Sales", icon: "◎", person: "蔡怡君", scope: ["sales"], tools: ["Oracle CX", "Jira"], desc: "訂單交期與充電站建置承諾" },
-  { id: "audit", title: "稽核", en: "Audit & Compliance", icon: "✓", person: "許文傑", scope: "all", tools: ["Jira", "JFrog Xray", "GitLab"], desc: "稽核軌跡、法規遵循與資安" },
-  { id: "hr", title: "人資", en: "Human Resources", icon: "☺", person: "鄭淑芬", scope: ["hr"], tools: ["Oracle HCM", "Jira"], desc: "人力負載、招募與訓練" },
+  { id: "gm", title: "總經理", en: "General Manager", icon: "star", person: "周國強", scope: "all", tools: ["Jira", "Oracle ERP", "Confluence"], desc: "全公司進度、風險與發版總覽" },
+  { id: "pm", title: "產品經理 PM/PO", en: "Product Manager / Product Owner", icon: "diamond", person: "林雅婷", scope: ["pm", "sw", "hw"], tools: ["Jira", "Confluence", "Rovo"], desc: "需求、驗收標準與功能進度" },
+  { id: "projm", title: "專案經理", en: "Project Manager", icon: "board", person: "陳柏翰", scope: "all", tools: ["Jira", "Confluence", "GitLab"], desc: "里程碑、負責人 × 狀態、影響範圍" },
+  { id: "hw", title: "硬體工程師", en: "Hardware Engineer", icon: "cpu", person: "王志明", scope: ["hw"], tools: ["Jira", "Oracle PLM", "Confluence"], desc: "零件開發、驗證與 BOM" },
+  { id: "sw", title: "軟體工程師", en: "Software Engineer", icon: "code", person: "張家豪", scope: ["sw"], tools: ["Jira", "GitLab", "GitHub", "Red Hat OpenShift"], desc: "看板、MR、CI 與自動化流轉" },
+  { id: "release", title: "Tech Lead / 發版", en: "Release Manager", icon: "rocket", person: "楊子軒", scope: ["sw", "release"], tools: ["Jira", "GitLab", "JFrog Xray", "Confluence"], desc: "跨工具聚合工作台與核准發版" },
+  { id: "purchasing", title: "採購", en: "Procurement", icon: "cart", person: "劉建宏", scope: ["purchasing", "hw"], tools: ["Oracle ERP", "Jira"], desc: "採購單、交期與供應商風險" },
+  { id: "sales", title: "業務", en: "Sales", icon: "target", person: "蔡怡君", scope: ["sales"], tools: ["Oracle CX", "Jira"], desc: "訂單交期與充電站建置承諾" },
+  { id: "audit", title: "稽核", en: "Audit & Compliance", icon: "audit", person: "許文傑", scope: "all", tools: ["Jira", "JFrog Xray", "GitLab"], desc: "稽核軌跡、法規遵循與資安" },
+  { id: "hr", title: "人資", en: "Human Resources", icon: "users", person: "鄭淑芬", scope: ["hr"], tools: ["Oracle HCM", "Jira"], desc: "人力負載、招募與訓練" },
 ];
 export const roleOf = (id: string) => ROLES.find((r) => r.id === id);
 
 // ---------- 人員 ----------
-export const PEOPLE: { name: string; team: RoleId; title: string }[] = [
+const EV_PEOPLE: { name: string; team: RoleId; title: string }[] = [
   { name: "林雅婷", team: "pm", title: "產品經理" },
   { name: "陳柏翰", team: "projm", title: "專案經理" },
   { name: "王志明", team: "hw", title: "硬體工程師・電池/動力" },
@@ -54,11 +54,9 @@ export const PEOPLE: { name: string; team: RoleId; title: string }[] = [
 export const teamOf = (name: string) => PEOPLE.find((p) => p.name === name)?.team;
 
 // ---------- 模組（每個節點綁定一條 JQL） ----------
-export type ModuleId =
-  | "bms" | "battery" | "thermal" | "eea" | "vcu" | "motor" | "frame" | "chassis"
-  | "ocpp" | "power" | "app" | "ota" | "integration" | "sop";
+export type ModuleId = string;
 
-export const MODULES: { id: ModuleId; name: string; x: number; y: number }[] = [
+const EV_MODULES: { id: ModuleId; name: string; x: number; y: number }[] = [
   { id: "bms", name: "BMS 韌體", x: 8, y: 18 },
   { id: "eea", name: "電子電氣架構", x: 8, y: 50 },
   { id: "frame", name: "車身框架", x: 8, y: 82 },
@@ -75,10 +73,10 @@ export const MODULES: { id: ModuleId; name: string; x: number; y: number }[] = [
   { id: "sop", name: "量產發版 SOP", x: 94, y: 46 },
 ];
 export const moduleName = (id: ModuleId) => MODULES.find((m) => m.id === id)?.name ?? id;
-export const jqlOf = (id: ModuleId) => `project = CC AND component = "${moduleName(id)}" ORDER BY duedate`;
+export const jqlOf = (id: ModuleId) => `project = ${KEY} AND component = "${moduleName(id)}" ORDER BY duedate`;
 
 // 上游 → 下游
-export const EDGES: [ModuleId, ModuleId][] = [
+const EV_EDGES: [ModuleId, ModuleId][] = [
   ["bms", "battery"], ["battery", "thermal"], ["battery", "power"], ["eea", "vcu"],
   ["vcu", "motor"], ["motor", "integration"], ["thermal", "integration"], ["ocpp", "power"],
   ["ocpp", "app"], ["ota", "app"], ["app", "integration"], ["frame", "chassis"],
@@ -107,9 +105,17 @@ export type Task = {
 const T = (
   key: string, title: string, assignee: string, status: StatusId, module: ModuleId,
   dueOffset: number, priority: Task["priority"] = "Medium", source: Source = "Jira", mr?: string,
-): Task => ({ key, title, assignee, status, module, dueOffset, priority, source, mr });
+): Task => ({ key, title, assignee, status, module, dueOffset: workday(dueOffset), priority, source, mr });
 
-export const INITIAL_TASKS: Task[] = [
+// 到期日一律落在工作日：週六提前到週五、週日延到週一（offset 以週一為 0）
+export const makeTask = (...a: Parameters<typeof T>) => T(...a);
+
+export function workday(offset: number) {
+  const d = ((offset % 7) + 7) % 7;
+  return d === 5 ? offset - 1 : d === 6 ? offset + 1 : offset;
+}
+
+const EV_INITIAL_TASKS: Task[] = [
   // 軟體
   T("CC-201", "BMS SOC 估算演算法改版", "張家豪", "indev", "bms", 3, "Highest", "GitLab"),
   T("CC-202", "電芯過溫保護閾值調整", "張家豪", "inprogress", "bms", 2, "High", "GitLab"),
@@ -220,7 +226,7 @@ const P = (d: number, p: number, v: number, s: number): Phase[] => [
   { name: "PV / 量產", start: 6, end: 18, pct: s },
 ];
 
-export const VEHICLE_PARTS: Part[] = ([
+const EV_VEHICLE_PARTS: Part[] = ([
   { id: "p1", name: "車身外覆蓋件", sub: "鋁製", supplier: "北辰輕金屬", owner: "李佳穎", module: "frame", phases: P(100, 100, 72, 0), note: "外觀 A 面已凍結，車門內板模具 T2 試模中" },
   { id: "p2", name: "內飾總成", sub: "座椅、儀表台等", supplier: "宏毅內裝", owner: "李佳穎", module: "chassis", phases: P(100, 95, 40, 0), note: "儀表台軟質材料 VOC 測試待補" },
   { id: "p3", name: "車身框架結構", sub: "鋁製", supplier: "華嶼汽車結構", owner: "李佳穎", module: "frame", phases: P(100, 100, 58, 0), note: "碰撞 CAE 第 3 輪模擬中" },
@@ -232,7 +238,7 @@ export const VEHICLE_PARTS: Part[] = ([
   { id: "p9", name: "底盤總成", sub: "含制動、轉向", supplier: "博瑞制動", owner: "李佳穎", module: "chassis", phases: P(100, 100, 52, 0), note: "剛性台架測試排程本週五" },
 ] as Part[]).map((p) => ({ ...p, img: `/img/parts/${p.id}.png` }));
 
-export const CHARGER_PARTS: Part[] = [
+const EV_CHARGER_PARTS: Part[] = [
   { id: "c1", name: "前面板外殼", sub: "鋁合金 + 強化玻璃", supplier: "北辰輕金屬", owner: "何承恩", module: "power", phases: P(100, 100, 60, 0), note: "IP55 防水驗證排程下週" },
   { id: "c2", name: "觸控顯示 HMI", sub: "10.1 吋戶外高亮", supplier: "群光顯示", owner: "黃冠宇", module: "app", phases: P(100, 90, 40, 0), note: "陽光下可讀性測試通過" },
   { id: "c3", name: "控制主板", sub: "OCPP 2.0.1 / ISO 15118", supplier: "自研", owner: "黃冠宇", module: "ocpp", phases: P(100, 80, 35, 0), note: "遠端啟停功能開發中" },
@@ -248,7 +254,7 @@ export const partProgress = (p: Part) =>
 
 // ---------- 自動化規則 ----------
 export type Rule = { id: string; tool: string; when: string; then: string; enabled: boolean };
-export const INITIAL_RULES: Rule[] = [
+const EV_INITIAL_RULES: Rule[] = [
   { id: "mr-open", tool: "GitLab", when: "RD 發出 Merge Request", then: "Jira 卡片 In Progress / In Dev → Code Review", enabled: true },
   { id: "mr-merge", tool: "GitLab", when: "MR 合併到 main", then: "Jira 卡片 Code Review → QA Testing", enabled: true },
   { id: "ci-fail", tool: "GitLab CI", when: "Pipeline 失敗", then: "Jira 卡片 → Blocked，並通知負責人", enabled: true },
@@ -257,7 +263,7 @@ export const INITIAL_RULES: Rule[] = [
 ];
 
 // ---------- 採購、業務、人資等模擬資料 ----------
-export const PURCHASE_ORDERS = [
+const EV_PURCHASE_ORDERS = [
   { po: "PO-24117", item: "21700 電芯（二供）", supplier: "台能電池", qty: "48,000 顆", eta: 9, status: "認證中", risk: "high" },
   { po: "PO-24102", item: "IGBT 功率模組", supplier: "固德電力", qty: "1,200 組", eta: 21, status: "交期延後", risk: "high" },
   { po: "PO-24098", item: "車規 MCU", supplier: "聯科半導體", qty: "30,000 顆", eta: 35, status: "待下單", risk: "warn" },
@@ -266,14 +272,14 @@ export const PURCHASE_ORDERS = [
   { po: "PO-24077", item: "線束總成", supplier: "安聯電子", qty: "600 套", eta: 12, status: "生產中", risk: "warn" },
 ];
 
-export const DEALS = [
+const EV_DEALS = [
   { name: "城市物流車隊 PoC", value: 3200, stage: "提案", commit: "SOP + 4 週" },
   { name: "連鎖商場充電站 × 24 站", value: 1850, stage: "報價", commit: "Q2 建置" },
   { name: "經銷商首批交車 300 台", value: 9000, stage: "簽約", commit: "SOP + 8 週" },
   { name: "企業園區充電樁 × 40", value: 980, stage: "議價", commit: "Q1 末" },
 ];
 
-export const AUDIT_CHECKS = [
+const EV_AUDIT_CHECKS = [
   { name: "ISO 26262 功能安全", status: "進行中", pct: 68 },
   { name: "ISO/SAE 21434 車輛資安", status: "進行中", pct: 54 },
   { name: "UN R155 資安管理系統", status: "已取得", pct: 100 },
@@ -281,14 +287,14 @@ export const AUDIT_CHECKS = [
   { name: "IEC 61851 充電樁安規", status: "送審", pct: 75 },
 ];
 
-export const HIRING = [
+const EV_HIRING = [
   { role: "嵌入式韌體工程師", open: 3, stage: "面試中 5 位" },
   { role: "功能安全工程師", open: 1, stage: "offer 洽談" },
   { role: "QA 自動化工程師", open: 2, stage: "履歷篩選 18 份" },
 ];
 
 // ---------- 發版（跨工具聚合工作台） ----------
-export const RELEASE = {
+const EV_RELEASE: ReleaseData = {
   version: "v2.4.0",
   name: "智慧充電排程 + OCPP 遠端啟停",
   epic: "CC-400",
@@ -296,7 +302,7 @@ export const RELEASE = {
     { text: "使用者可於 App 設定離峰時段自動充電", done: true },
     { text: "充電樁收到 RemoteStartTransaction 3 秒內回應", done: true },
     { text: "斷網時排程於本地端照常執行", done: true },
-    { text: "OTA 差分包須通過簽章驗證才可安裝", done: false },
+    { text: "OTA 差分包須通過簽章驗證才可安裝", done: false, task: "CC-206" },
     { text: "充電紀錄於 App 與雲端一致", done: true },
   ],
   mrs: [
@@ -319,10 +325,95 @@ export const RELEASE = {
   ],
 };
 
-export function mrRisk(m: (typeof RELEASE.mrs)[number]) {
+export function mrRisk(m: ReleaseData["mrs"][number]) {
   const size = Math.min(40, (m.add + m.del) / 20);
   const files = Math.min(20, m.files * 1.2);
   const cov = m.coverage < 0 ? 15 : 0;
   const crit = m.critical ? 25 : 0;
   return Math.round(size + files + cov + crit);
+}
+
+
+// ======================================================================
+// 產業資料集：車廠（EV）與金融（FIN）共用同一套介面，切換時替換以下資料
+// ======================================================================
+export type PurchaseOrder = { po: string; item: string; supplier: string; qty: string; eta: number; status: string; risk: string };
+export type Deal = { name: string; value: number; stage: string; commit: string };
+export type AuditCheck = { name: string; status: string; pct: number };
+export type Hiring = { role: string; open: number; stage: string };
+export type ReleaseData = {
+  version: string; name: string; epic: string;
+  ac: { text: string; done: boolean; task?: string }[];
+  mrs: { id: string; title: string; files: number; add: number; del: number; coverage: number; critical: boolean; author: string }[];
+  artifacts: { name: string; critical: number; high: number; medium: number; low: number }[];
+  env: { name: string; ok: boolean; detail: string }[];
+};
+// 各職位頁面上與產業相關的文案
+export type UiText = {
+  industry: string; program: string; lead: string; leadTitle: string;
+  partsA: { title: string; href: string; link: string };
+  partsB: { title: string; href: string; link: string };
+  labsTitle: string; labsTool: string; labs: [string, string, string][];
+  salesTitle: string; salesRisks: string[]; salesLink: { href: string; text: string };
+  milestones: { name: string; start: number; end: number; pct: number }[]; milestoneNote: string;
+  kpi: Record<RoleId, { label: string; value: string }>;
+  roleTools?: Partial<Record<RoleId, string[]>>;
+  hasCanvas: boolean;
+};
+
+const EV_UI: UiText = {
+  industry: "車廠", program: "EV-X1 量產計畫", lead: "楊子軒", leadTitle: "Tech Lead / Release Manager",
+  partsA: { title: "整車零件進度", href: "/explode/vehicle", link: "分解圖 →" },
+  partsB: { title: "充電樁零件進度", href: "/explode/charger", link: "分解圖 →" },
+  labsTitle: "驗證台架排程", labsTool: "Oracle PLM",
+  labs: [["電池包振動台", "週二–週四", "使用中"], ["電機 NVH 消音室", "週三", "衝突"], ["底盤剛性台架", "週五", "已預約"], ["充電槍溫升箱", "週一–週三", "使用中"]],
+  salesTitle: "交期風險提醒（來自研發與採購）",
+  salesRisks: ["IGBT 功率模組延後 3 週 → 商場充電站建置可能順延", "驅動電機 NVH 卡關 → 影響整車整合測試與 SOP", "充電槍溫升測試進行中，預計本週完成"],
+  salesLink: { href: "/explode/charger", text: "查看充電樁各模組時程 →" },
+  milestones: [
+    { name: "設計凍結", start: 0, end: 30, pct: 100 }, { name: "打樣 Prototype", start: 25, end: 55, pct: 95 },
+    { name: "DV 設計驗證", start: 50, end: 72, pct: 55 }, { name: "PV 生產驗證", start: 70, end: 88, pct: 0 }, { name: "SOP 量產", start: 88, end: 100, pct: 0 },
+  ],
+  milestoneNote: "藍線 = 今天。DV 進度 55%，受「驅動電機 NVH」與「整車整合測試排程」卡關影響。",
+  kpi: {
+    gm: { label: "距 SOP 量產", value: "126 天" }, pm: { label: "", value: "" }, projm: { label: "DV 里程碑", value: "第 3 / 4 週" },
+    hw: { label: "整車零件平均", value: "" }, sw: { label: "", value: "" }, release: { label: "", value: "" },
+    purchasing: { label: "", value: "" }, sales: { label: "", value: "" }, audit: { label: "", value: "" }, hr: { label: "", value: "" },
+  },
+  hasCanvas: true,
+};
+
+export type CoreData = {
+  KEY: string; UI: UiText;
+  ROLES: typeof EV_ROLES; PEOPLE: typeof EV_PEOPLE; MODULES: typeof EV_MODULES; EDGES: typeof EV_EDGES;
+  INITIAL_TASKS: Task[]; VEHICLE_PARTS: Part[]; CHARGER_PARTS: Part[]; INITIAL_RULES: Rule[];
+  PURCHASE_ORDERS: PurchaseOrder[]; DEALS: Deal[]; AUDIT_CHECKS: AuditCheck[]; HIRING: Hiring[]; RELEASE: ReleaseData;
+};
+export const EV_CORE: CoreData = {
+  KEY: "CC", UI: EV_UI, ROLES: EV_ROLES, PEOPLE: EV_PEOPLE, MODULES: EV_MODULES, EDGES: EV_EDGES, INITIAL_TASKS: EV_INITIAL_TASKS,
+  VEHICLE_PARTS: EV_VEHICLE_PARTS, CHARGER_PARTS: EV_CHARGER_PARTS, INITIAL_RULES: EV_INITIAL_RULES, PURCHASE_ORDERS: EV_PURCHASE_ORDERS,
+  DEALS: EV_DEALS, AUDIT_CHECKS: EV_AUDIT_CHECKS, HIRING: EV_HIRING, RELEASE: EV_RELEASE,
+};
+
+// 目前產業的資料（ES module live binding：切換產業時整批替換，介面重新掛載後即讀到新值）
+export let KEY = EV_CORE.KEY;
+export let UI = EV_CORE.UI;
+export let ROLES = EV_CORE.ROLES;
+export let PEOPLE = EV_CORE.PEOPLE;
+export let MODULES = EV_CORE.MODULES;
+export let EDGES = EV_CORE.EDGES;
+export let INITIAL_TASKS = EV_CORE.INITIAL_TASKS;
+export let VEHICLE_PARTS = EV_CORE.VEHICLE_PARTS;
+export let CHARGER_PARTS = EV_CORE.CHARGER_PARTS;
+export let INITIAL_RULES = EV_CORE.INITIAL_RULES;
+export let PURCHASE_ORDERS = EV_CORE.PURCHASE_ORDERS;
+export let DEALS = EV_CORE.DEALS;
+export let AUDIT_CHECKS = EV_CORE.AUDIT_CHECKS;
+export let HIRING = EV_CORE.HIRING;
+export let RELEASE = EV_CORE.RELEASE;
+
+export function setCoreData(d: CoreData) {
+  KEY = d.KEY; UI = d.UI; ROLES = d.ROLES; PEOPLE = d.PEOPLE; MODULES = d.MODULES; EDGES = d.EDGES;
+  INITIAL_TASKS = d.INITIAL_TASKS; VEHICLE_PARTS = d.VEHICLE_PARTS; CHARGER_PARTS = d.CHARGER_PARTS; INITIAL_RULES = d.INITIAL_RULES;
+  PURCHASE_ORDERS = d.PURCHASE_ORDERS; DEALS = d.DEALS; AUDIT_CHECKS = d.AUDIT_CHECKS; HIRING = d.HIRING; RELEASE = d.RELEASE;
 }

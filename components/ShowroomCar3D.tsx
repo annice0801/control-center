@@ -1,12 +1,14 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, MeshReflectorMaterial, OrbitControls, PerformanceMonitor, useGLTF } from "@react-three/drei";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { Car, HeadBeams, type CarLights } from "./canvas/CarModel";
+import { Charger3D } from "./canvas/ChargerModel";
+import { Ring } from "./ui";
 
 /*
  * 首頁 3D 展間：依參考照片重建（灰藍牆面、左側獨立隔牆、右上方灑入的冷白光、拋光地坪）
@@ -15,9 +17,18 @@ import { Car, HeadBeams, type CarLights } from "./canvas/CarModel";
 const WALL = "#a9b5c0";
 const GLB_URL = "/models/car.glb";
 
-export default function ShowroomCar3D() {
+export default function ShowroomCar3D({ chargerPct = 0 }: { chargerPct?: number }) {
   const router = useRouter();
   const [hover, setHover] = useState(false);
+  const [chHover, setChHover] = useState(false);
+  const [charging, setCharging] = useState(true);
+  const labelRef = useRef<HTMLButtonElement>(null);
+  const placeLabel = (x: number, y: number, visible: boolean) => {
+    const el = labelRef.current;
+    if (!el) return;
+    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+    el.style.visibility = visible ? "visible" : "hidden";
+  };
   const [spin, setSpin] = useState(true);
   const [doors, setDoors] = useState(false);
   const [lights, setLights] = useState<CarLights>({ head: true, brake: false, turn: false });
@@ -36,7 +47,7 @@ export default function ShowroomCar3D() {
       <Canvas
         dpr={dpr} camera={{ position: [9.6, 2.1, 9.2], fov: 22 }}
         gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0, powerPreference: "high-performance" }}
-        style={{ cursor: hover ? "pointer" : "grab", touchAction: "none" }}
+        style={{ cursor: hover || chHover ? "pointer" : "grab", touchAction: "none" }}
       >
         {/* 轉動時若掉幀自動降解析度，維持順暢 */}
         <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} />
@@ -79,6 +90,18 @@ export default function ShowroomCar3D() {
             <Car doorsOpen={doors} lights={lights} beams />
           )}
         </group>
+        {/* 3D 超快充充電樁：點擊看分解圖 */}
+        <group
+          position={[0.8, 0, -3.4]} rotation-y={0.45}
+          onClick={(e) => { if (e.delta < 6) { e.stopPropagation(); router.push("/explode/charger"); } }}
+          onPointerOver={(e) => { e.stopPropagation(); setChHover(true); }}
+          onPointerOut={() => setChHover(false)}
+        >
+          <Charger3D charging={charging} hover={chHover} />
+          <ContactShadows frames={1} position={[0, 0.004, 0]} opacity={0.75} scale={2.4} blur={2} far={2.2} resolution={256} color="#0b1219" />
+          <ScreenAnchor at={[0, 2.22, 0]} onProject={placeLabel} />
+        </group>
+
         {/* 接觸陰影只在車門開關後重算一段時間，轉動視角時不必每幀重繪 */}
         <ContactShadows key={`${doors}${glb}`} frames={60} position={[0, 0.006, 0]} opacity={0.8} scale={8} blur={2.4} far={2.5} resolution={512} color="#0b1219" />
 
@@ -94,28 +117,57 @@ export default function ShowroomCar3D() {
         </EffectComposer>
       </Canvas>
 
+      {/* 充電樁標籤：位置由 ScreenAnchor 每幀投影更新 */}
+      <button
+        ref={labelRef}
+        onClick={() => router.push("/explode/charger")}
+        onPointerEnter={() => setChHover(true)} onPointerLeave={() => setChHover(false)}
+        style={{ visibility: "hidden" }}
+        className={`absolute left-0 top-0 z-10 flex items-center gap-2 whitespace-nowrap rounded-xl border bg-slate-950/55 px-3 py-1.5 backdrop-blur-md transition-colors hover:border-sky-300/60 ${chHover ? "border-sky-300/60" : "border-white/20"}`}
+      >
+        <Ring pct={chargerPct} size={30} stroke={3} color="#38bdf8" />
+        <span className="text-left">
+          <span className="block text-xs font-semibold text-white">充電樁分解圖 →</span>
+          <span className="block text-xs text-slate-300">8 個模組 · {chargerPct}%</span>
+        </span>
+      </button>
+
       {/* 車輛功能控制 */}
       <div className="absolute bottom-28 right-4 z-20 flex flex-col gap-1.5 rounded-2xl border border-white/20 bg-slate-950/45 p-2 text-xs text-white backdrop-blur-md">
-        <div className="px-1 pb-0.5 text-[10px] text-slate-300">車輛控制</div>
+        <div className="px-1 pb-0.5 text-xs text-slate-300">車輛控制</div>
         {!glb && <Toggle on={doors} onClick={() => { setDoors(!doors); setSpin(false); }} label="鷗翼門" icon="⌃" />}
         <Toggle on={lights.head} onClick={() => setLights({ ...lights, head: !lights.head })} label="頭燈" icon="◐" />
         <Toggle on={lights.brake} onClick={() => setLights({ ...lights, brake: !lights.brake })} label="煞車燈" icon="■" tone="red" />
         <Toggle on={lights.turn} onClick={() => setLights({ ...lights, turn: !lights.turn })} label="方向燈" icon="⇆" tone="amber" />
+        <Toggle on={charging} onClick={() => setCharging(!charging)} label="充電中" icon="ϟ" tone="emerald" />
         <Toggle on={spin} onClick={() => setSpin(!spin)} label="自動旋轉" icon="⟲" />
       </div>
     </div>
   );
 }
 
-function Toggle({ on, onClick, label, icon, tone = "sky" }: { on: boolean; onClick: () => void; label: string; icon: string; tone?: "sky" | "red" | "amber" }) {
-  const onCls = tone === "red" ? "bg-red-500/80" : tone === "amber" ? "bg-amber-500/80" : "bg-sky-500/80";
+// 把 3D 座標投影成螢幕位置，直接寫入 DOM 標籤的 transform（不觸發 React 重繪）
+function ScreenAnchor({ at, onProject }: { at: [number, number, number]; onProject: (x: number, y: number, visible: boolean) => void }) {
+  const ref = useRef<THREE.Group>(null);
+  const v = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera, size }) => {
+    const g = ref.current;
+    if (!g) return;
+    g.getWorldPosition(v).project(camera);
+    onProject((v.x * 0.5 + 0.5) * size.width, (-v.y * 0.5 + 0.5) * size.height, v.z < 1);
+  });
+  return <group ref={ref} position={at} />;
+}
+
+function Toggle({ on, onClick, label, icon, tone = "sky" }: { on: boolean; onClick: () => void; label: string; icon: string; tone?: "sky" | "red" | "amber" | "emerald" }) {
+  const onCls = tone === "red" ? "bg-red-500/80" : tone === "amber" ? "bg-amber-500/80" : tone === "emerald" ? "bg-emerald-500/80" : "bg-sky-500/80";
   return (
     <button
       onClick={onClick}
       className={`flex w-28 items-center justify-between rounded-xl px-3 py-1.5 transition ${on ? onCls : "bg-white/10 hover:bg-white/20"}`}
     >
       <span>{icon} {label}</span>
-      <span className="text-[10px] opacity-80">{on ? "ON" : "OFF"}</span>
+      <span className="text-xs opacity-80">{on ? "ON" : "OFF"}</span>
     </button>
   );
 }

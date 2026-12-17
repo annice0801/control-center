@@ -3,12 +3,13 @@
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
-  ContactShadows, Environment, Lightformer, Line, MeshReflectorMaterial, OrbitControls, RoundedBox,
+  ContactShadows, Environment, Lightformer, Line, MeshReflectorMaterial, OrbitControls,
 } from "@react-three/drei";
 import * as THREE from "three";
 import { EDGES, HEALTH_COLOR, type ModuleId } from "@/lib/data";
 import { Ring } from "../ui";
 import { Car } from "./CarModel";
+import { Charger3D } from "./ChargerModel";
 
 // 模組在車上的 3D 錨點（車頭朝 +x）
 export const ANCHOR: Record<ModuleId, [number, number, number]> = {
@@ -153,22 +154,8 @@ function Floor() {
 
 function Charger() {
   return (
-    <group position={[3.3, 0, -1.35]} rotation-y={-0.9}>
-      <RoundedBox args={[0.55, 1.7, 0.38]} radius={0.08} position={[0, 0.85, 0]} castShadow>
-        <meshPhysicalMaterial color="#e6ebf0" metalness={0.3} roughness={0.25} clearcoat={1} />
-      </RoundedBox>
-      <mesh position={[0, 1.3, 0.195]}>
-        <planeGeometry args={[0.36, 0.42]} />
-        <meshStandardMaterial color="#0b1b34" emissive="#1d4ed8" emissiveIntensity={0.8} />
-      </mesh>
-      <mesh position={[0.285, 0.85, 0]}>
-        <boxGeometry args={[0.012, 1.3, 0.03]} />
-        <meshStandardMaterial emissive="#38bdf8" emissiveIntensity={6} toneMapped={false} />
-      </mesh>
-      <mesh position={[0, 0.04, 0]}>
-        <boxGeometry args={[0.7, 0.08, 0.5]} />
-        <meshStandardMaterial color="#475569" metalness={0.6} roughness={0.4} />
-      </mesh>
+    <group position={[3.3, 0, -1.35]} rotation-y={-0.9} scale={0.85}>
+      <Charger3D />
     </group>
   );
 }

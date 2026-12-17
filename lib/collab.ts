@@ -6,11 +6,11 @@ import type { ModuleId } from "./data";
 // ---------- Flag（紅旗阻塞） ----------
 export type FlagReason = "spec" | "api" | "env" | "vendor" | "other";
 export const FLAG_REASONS: { id: FlagReason; label: string; hint: string; icon: string }[] = [
-  { id: "spec", label: "規格不清", hint: "需求 / 驗收標準有歧義，需 PM 確認", icon: "📄" },
-  { id: "api", label: "等別組 API", hint: "相依的內部服務或介面尚未就緒", icon: "🔌" },
-  { id: "env", label: "環境異常", hint: "測試台架、CI Runner、OpenShift 環境故障", icon: "🛠" },
-  { id: "vendor", label: "等外部廠商", hint: "零件、韌體、雲服務需廠商回覆", icon: "🏭" },
-  { id: "other", label: "其他", hint: "其他阻塞原因", icon: "⋯" },
+  { id: "spec", label: "規格不清", hint: "需求 / 驗收標準有歧義，需 PM 確認", icon: "doc" },
+  { id: "api", label: "等別組 API", hint: "相依的內部服務或介面尚未就緒", icon: "plug" },
+  { id: "env", label: "環境異常", hint: "測試台架、CI Runner、OpenShift 環境故障", icon: "wrench" },
+  { id: "vendor", label: "等外部廠商", hint: "零件、韌體、雲服務需廠商回覆", icon: "factory" },
+  { id: "other", label: "其他", hint: "其他阻塞原因", icon: "more" },
 ];
 export const reasonOf = (r: FlagReason) => FLAG_REASONS.find((x) => x.id === r)!;
 
@@ -37,7 +37,7 @@ export type Vendor = {
   status: "ok" | "watch" | "risk"; backup?: string; note: string;
 };
 
-export const VENDORS: Vendor[] = [
+const EV_VENDORS: Vendor[] = [
   {
     id: "v-cell", name: "寧遠電芯科技", category: "電芯 / 電池模組", modules: ["battery", "bms"],
     contact: { name: "孫立群", title: "大客戶經理", phone: "02-2700-1188", email: "lq.sun@ningyuan-cell.example" },
@@ -93,11 +93,12 @@ export const VENDORS: Vendor[] = [
     note: "電池包 UN38.3 檔期：下週三，延後需重新排隊 4 週",
   },
 ];
-export const vendorOf = (id?: string) => VENDORS.find((v) => v.id === id);
+
 
 // ---------- 緊急處理流程 ----------
 export type Severity = "P1" | "P2" | "P3" | "P4";
-export const SEVERITY: Record<Severity, { label: string; when: string; respond: string; workaround: string; notify: string; color: string; respondMin: number }> = {
+export type SeverityInfo = { label: string; when: string; respond: string; workaround: string; notify: string; color: string; respondMin: number };
+const EV_SEVERITY: Record<Severity, { label: string; when: string; respond: string; workaround: string; notify: string; color: string; respondMin: number }> = {
   P1: { label: "P1 緊急", when: "產線停擺、安全風險、量產 SOP 受威脅", respond: "15 分鐘", workaround: "4 小時", notify: "總經理、PM、專案經理、Tech Lead、採購", color: "#ef4444", respondMin: 15 },
   P2: { label: "P2 高", when: "關鍵路徑阻塞、整車整合測試停擺", respond: "1 小時", workaround: "1 工作天", notify: "PM、專案經理、Tech Lead", color: "#f59e0b", respondMin: 60 },
   P3: { label: "P3 中", when: "單一功能受影響、有暫行做法", respond: "4 小時", workaround: "3 工作天", notify: "PM、模組負責人", color: "#38bdf8", respondMin: 240 },
@@ -105,7 +106,7 @@ export const SEVERITY: Record<Severity, { label: string; when: string; respond: 
 };
 
 export const IR_STEPS: { title: string; owner: string; desc: string; tool: string }[] = [
-  { title: "偵測與標記", owner: "RD", desc: "在 Jira 卡片標記 🚩 Flag、@PM 說明原因與影響", tool: "Jira" },
+  { title: "偵測與標記", owner: "RD", desc: "在 Jira 卡片標記阻塞旗標、@PM 說明原因與影響", tool: "Jira" },
   { title: "分級與通報", owner: "Incident Commander（Tech Lead）", desc: "確認 P1–P4 等級，依等級自動通知對應主管（Teams + Email）", tool: "Teams" },
   { title: "聯繫外部廠商", owner: "採購 + 模組負責人", desc: "撥打廠商 24h 緊急窗口，依合約 SLA 計時；逾時自動升級到廠商主管", tool: "Oracle ERP" },
   { title: "暫行對策", owner: "模組負責人", desc: "Workaround / 降版 / 切換備援廠商 / 調整關鍵路徑（What-If）", tool: "Jira" },
@@ -120,8 +121,8 @@ export type Incident = {
 };
 
 // ---------- 初始示範資料（相對「現在」的時間） ----------
-const H = 3600_000;
-export function seedCollab(now: number) {
+export const H = 3600_000;
+function seedCollabEV(now: number): CollabSeed {
   const flags: Record<string, Flag> = {
     "CC-202": { reason: "env", note: "HIL 台架 #2 的 CAN 介面卡掉線，過溫保護測試無法跑", by: "張家豪", mention: ["林雅婷", "楊子軒"], at: now - 5 * H },
     "CC-205": { reason: "api", note: "等雲端組的車輛狀態 API v2（/vehicles/{vin}/state），目前只有 mock", by: "黃冠宇", mention: ["林雅婷"], at: now - 26 * H },
@@ -131,15 +132,15 @@ export function seedCollab(now: number) {
   const c = (key: string, author: string, ago: number, text: string, kind: CommentKind = "comment", mentions: string[] = [], images: string[] = []): Comment =>
     ({ id: id++, key, author, at: now - ago * H, text, kind, mentions, images });
   const comments: Comment[] = [
-    c("CC-202", "系統", 5, "張家豪 標記 🚩 阻塞（環境異常）並 @林雅婷 @楊子軒", "system"),
+    c("CC-202", "系統", 5, "張家豪 標記阻塞旗標（環境異常）並 @林雅婷 @楊子軒", "system"),
     c("CC-202", "張家豪", 5, "@林雅婷 @楊子軒 HIL 台架 #2 的 CAN 卡從早上開始掉線，log 附在下面。過溫保護 3 個測試案例卡住。", "comment", ["林雅婷", "楊子軒"], [shot("CAN bus-off ×14", "#ef4444")]),
     c("CC-202", "楊子軒", 4, "先借用台架 #3（下午 2–6 點空檔），我請 IT 換卡。"),
     c("CC-202", "林雅婷", 3.5, "決策：本週先在台架 #3 驗過溫保護，驗收日不變；台架 #2 修好後補跑回歸。", "decision"),
-    c("CC-205", "系統", 26, "黃冠宇 標記 🚩 阻塞（等別組 API）並 @林雅婷", "system"),
+    c("CC-205", "系統", 26, "黃冠宇 標記阻塞旗標（等別組 API）並 @林雅婷", "system"),
     c("CC-205", "黃冠宇", 26, "@林雅婷 雲端組說 API v2 下週一才上 staging，App 充電排程頁面沒辦法串真資料。", "comment", ["林雅婷"]),
     c("CC-205", "林雅婷", 20, "我跟雲端組確認了：週五先給 OpenAPI spec + 錄好的回應範例。", "comment"),
     c("CC-205", "林雅婷", 19, "決策：App 先用 contract test（依 OpenAPI spec）開發，API 上線後再跑整合測試；Demo 改用 mock server。", "decision"),
-    c("CC-201", "系統", 3, "張家豪 標記 🚩 阻塞（等外部廠商：聯準半導體）並 @林雅婷", "system"),
+    c("CC-201", "系統", 3, "張家豪 標記阻塞旗標（等外部廠商：聯準半導體）並 @林雅婷", "system"),
     c("CC-201", "張家豪", 3, "@林雅婷 SDK v3.1 的 SOC 在 15% 以下會跳動 ±4%，已開 case 給聯準 FAE。", "comment", ["林雅婷"], [shot("SOC 曲線跳動 ±4%", "#f59e0b")]),
     c("CC-201", "系統", 2.8, "已啟動緊急處理流程 INC-031（P2）", "system"),
   ];
@@ -148,7 +149,7 @@ export function seedCollab(now: number) {
       id: "INC-031", title: "AFE SDK SOC 校正錯誤，BMS 估算跳動", severity: "P2", vendorId: "v-afe", taskKey: "CC-201",
       openedAt: now - 2.8 * H, openedBy: "張家豪", step: 3,
       timeline: [
-        { at: now - 2.8 * H, by: "張家豪", text: "由卡片 CC-201 的 🚩 Flag 啟動緊急處理" },
+        { at: now - 2.8 * H, by: "張家豪", text: "由卡片 CC-201 的阻塞旗標啟動緊急處理" },
         { at: now - 2.6 * H, by: "楊子軒", text: "確認為 P2（關鍵路徑：BMS → 電池系統 → 整車整合測試），已通知 PM 與專案經理" },
         { at: now - 2.2 * H, by: "劉建宏", text: "已電話聯繫聯準 FAE 鄧凱文，廠商承諾週四前提供 SDK v3.2" },
       ],
@@ -168,12 +169,12 @@ export function seedCollab(now: number) {
 }
 
 // 示範用「截圖」：以 SVG 產生的示意圖（data URL）
-function shot(label: string, color: string) {
+export function shot(label: string, color: string, caption = "capture · HIL-02 · CANalyzer") {
   const bars = Array.from({ length: 22 }, (_, i) => {
     const h = 20 + Math.round(Math.abs(Math.sin(i * 1.7)) * 50);
     return `<rect x="${12 + i * 13}" y="${100 - h}" width="8" height="${h}" fill="${i % 5 === 3 ? color : "#38bdf8"}" opacity="0.85"/>`;
   }).join("");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140"><rect width="320" height="140" fill="#0b1220"/><text x="12" y="22" fill="#94a3b8" font-size="12" font-family="monospace">${label}</text>${bars}<line x1="0" y1="100" x2="320" y2="100" stroke="#334155"/><text x="12" y="126" fill="#475569" font-size="10" font-family="monospace">capture · HIL-02 · CANalyzer</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140"><rect width="320" height="140" fill="#0b1220"/><text x="12" y="22" fill="#94a3b8" font-size="12" font-family="monospace">${label}</text>${bars}<line x1="0" y1="100" x2="320" y2="100" stroke="#334155"/><text x="12" y="126" fill="#475569" font-size="10" font-family="monospace">${caption}</text></svg>`;
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 
@@ -187,3 +188,14 @@ export const fmtAgo = (at: number, now = Date.now()) => {
 };
 export const fmtTime = (at: number) =>
   new Date(at).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+
+export type CollabSeed = { flags: Record<string, Flag>; comments: Comment[]; incidents: Incident[] };
+export type CollabData = { VENDORS: Vendor[]; SEVERITY: Record<Severity, SeverityInfo>; seedCollab: (now: number) => CollabSeed };
+export const EV_COLLAB: CollabData = { VENDORS: EV_VENDORS, SEVERITY: EV_SEVERITY, seedCollab: seedCollabEV };
+
+// 目前產業的廠商、分級定義與示範種子（切換產業時替換）
+export let VENDORS = EV_COLLAB.VENDORS;
+export let SEVERITY = EV_COLLAB.SEVERITY;
+export let seedCollab = EV_COLLAB.seedCollab;
+export function setCollabData(d: CollabData) { VENDORS = d.VENDORS; SEVERITY = d.SEVERITY; seedCollab = d.seedCollab; }
+export const vendorOf = (id?: string) => VENDORS.find((v) => v.id === id);

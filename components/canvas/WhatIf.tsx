@@ -49,10 +49,10 @@ export default function WhatIf({
         <div className="mb-2 flex items-center gap-3 text-xs">
           <span className="font-semibold text-slate-200">互動式沙盤（What-If）</span>
           <span className="text-slate-500">{readOnly ? "唯讀：你的 token 只有 whatif:read" : "拖曳任一模組右端的把手，改變預計完成日"}</span>
-          <button onClick={() => { setDelays({}); setMit([]); setRovo("idle"); }} className="ml-auto rounded-lg border border-white/10 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-white/10">重設</button>
+          <button onClick={() => { setDelays({}); setMit([]); setRovo("idle"); }} className="ml-auto rounded-lg border border-white/10 px-2 py-0.5 text-xs text-slate-300 hover:bg-white/10">重設</button>
         </div>
         <div className="flex">
-          <div className="w-28 shrink-0 space-y-[3px] pt-4 text-[11px]">
+          <div className="w-28 shrink-0 space-y-[3px] pt-4 text-xs">
             {ORDER.map((m) => (
               <button key={m} onClick={() => onSelect(m)}
                 className={`block h-[17px] w-full truncate text-left ${selected === m ? "text-sky-300" : sched.critical.has(m) ? "text-amber-200" : "text-slate-400"}`}>
@@ -62,7 +62,7 @@ export default function WhatIf({
           </div>
           <div ref={trackRef} className="relative flex-1 space-y-[3px] pt-4">
             {[0, 30, 60, 90, 120, 150].map((d) => (
-              <span key={d} className="absolute top-0 -translate-x-1/2 text-[9px] text-slate-600" style={{ left: pct(d) }}>{d}天</span>
+              <span key={d} className="absolute top-0 -translate-x-1/2 text-xs text-slate-600" style={{ left: pct(d) }}>{d}天</span>
             ))}
             <div className="absolute bottom-0 top-4 w-px bg-slate-400/50" style={{ left: pct(TARGET_SOP) }} title="承諾 SOP" />
             <div className="absolute bottom-0 top-4 w-px bg-amber-400" style={{ left: pct(sched.sop) }} />
@@ -86,13 +86,13 @@ export default function WhatIf({
                       style={{ left: pct(e) }}
                     />
                   )}
-                  {delayed && <span className="absolute top-1/2 -translate-y-1/2 pl-2 text-[10px] text-red-300" style={{ left: pct(e) }}>+{delays[m]}</span>}
+                  {delayed && <span className="absolute top-1/2 -translate-y-1/2 pl-2 text-xs text-red-300" style={{ left: pct(e) }}>+{delays[m]}</span>}
                 </div>
               );
             })}
           </div>
         </div>
-        <div className="mt-2 flex gap-4 text-[10px] text-slate-500">
+        <div className="mt-2 flex gap-4 text-xs text-slate-500">
           <span><i className="mr-1 inline-block h-2 w-3 rounded-sm bg-amber-400/80" />關鍵路徑</span>
           <span><i className="mr-1 inline-block h-2 w-3 rounded-sm bg-red-500/70" />延後</span>
           <span><i className="mr-1 inline-block h-2 w-px bg-slate-300" />基準 / 承諾 SOP</span>
@@ -107,13 +107,13 @@ export default function WhatIf({
           <Kpi label="延後" value={`${sched.slip} 天`} tone={sched.slip ? "text-red-300" : "text-emerald-300"} />
           <Kpi label="上市窗口保住率" value={`${sched.keep}%`} tone={keepColor} />
         </div>
-        <div className="rounded-xl bg-slate-950/60 p-2.5 text-[11px]">
+        <div className="rounded-xl bg-slate-950/60 p-2.5 text-xs">
           <div className="mb-1 text-slate-500">關鍵路徑（即時重算）</div>
           <div className="text-amber-200">{chain}</div>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {(Object.keys(MITIGATIONS) as Mitigation[]).map((m) => (
-            <label key={m} className={`flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[10px] ${mit.includes(m) ? "border-emerald-400/50 bg-emerald-500/10 text-emerald-200" : "border-white/10 text-slate-400"}`}>
+            <label key={m} className={`flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-xs ${mit.includes(m) ? "border-emerald-400/50 bg-emerald-500/10 text-emerald-200" : "border-white/10 text-slate-400"}`}>
               <input type="checkbox" disabled={readOnly} checked={mit.includes(m)} onChange={() => setMit(mit.includes(m) ? mit.filter((x) => x !== m) : [...mit, m])} className="accent-emerald-500" />
               {MITIGATIONS[m].title}
             </label>
@@ -122,13 +122,13 @@ export default function WhatIf({
 
         <div className="rounded-xl border border-violet-400/30 bg-violet-500/5 p-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-violet-300">✦ Rovo MCP 調度建議</span>
-            <button onClick={callRovo} disabled={rovo === "loading"} className="ml-auto rounded-lg bg-violet-500 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-violet-400 disabled:opacity-60">
+            <span className="text-xs font-semibold text-violet-300">Rovo MCP 調度建議</span>
+            <button onClick={callRovo} disabled={rovo === "loading"} className="ml-auto rounded-lg bg-violet-500 px-2.5 py-1 text-xs font-medium text-white hover:bg-violet-400 disabled:opacity-60">
               {rovo === "loading" ? "呼叫中…" : rovo === "done" ? "重新詢問" : "呼叫 Rovo MCP"}
             </button>
           </div>
           {rovo === "loading" && (
-            <ul className="mt-2 space-y-0.5 font-mono text-[10px] text-slate-500">
+            <ul className="mt-2 space-y-0.5 font-mono text-xs text-slate-500">
               <li>→ jira.search(&quot;project = CC AND duedate &lt;= SOP&quot;)</li>
               <li>→ confluence.get_page(&quot;EV-X1 量產計畫&quot;)</li>
               <li>→ gitlab.list_merge_requests(state=opened)</li>
@@ -142,15 +142,15 @@ export default function WhatIf({
                 <div key={o.id} className="flex items-center gap-2 rounded-lg bg-slate-950/60 p-2">
                   <div className="min-w-0 flex-1">
                     <div className="text-slate-200">{o.title}</div>
-                    <div className="text-[10px] text-slate-500">{o.detail}</div>
+                    <div className="text-xs text-slate-500">{o.detail}</div>
                   </div>
-                  <span className="text-[11px] font-semibold text-emerald-300">{o.result.keep}%</span>
+                  <span className="text-xs font-semibold text-emerald-300">{o.result.keep}%</span>
                   {!readOnly && (
-                    <button onClick={() => setMit([...mit, o.id])} className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-200 hover:bg-emerald-500/30">套用</button>
+                    <button onClick={() => setMit([...mit, o.id])} className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-xs text-emerald-200 hover:bg-emerald-500/30">套用</button>
                   )}
                 </div>
               ))}
-              <p className="text-[10px] text-slate-500">依目前沙盤即時重算 · 來源：Jira、Confluence、GitLab</p>
+              <p className="text-xs text-slate-500">依目前沙盤即時重算 · 來源：Jira、Confluence、GitLab</p>
             </div>
           )}
         </div>
@@ -162,7 +162,7 @@ export default function WhatIf({
 function Kpi({ label, value, tone = "text-white" }: { label: string; value: string; tone?: string }) {
   return (
     <div className="rounded-xl bg-white/[0.04] p-2">
-      <div className="text-[10px] text-slate-500">{label}</div>
+      <div className="text-xs text-slate-500">{label}</div>
       <div className={`text-base font-semibold tabular-nums ${tone}`}>{value}</div>
     </div>
   );

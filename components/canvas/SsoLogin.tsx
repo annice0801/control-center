@@ -45,8 +45,8 @@ export default function SsoLogin() {
                   <span className="block text-sm font-medium text-white">{i.title}</span>
                   <span className="block text-xs text-slate-400">{i.name} · {i.org}</span>
                   <span className="mt-2 flex flex-wrap gap-1">
-                    {i.scopes.slice(0, 4).map((s) => <code key={s} className="rounded bg-slate-950 px-1 text-[9px] text-slate-400">{s}</code>)}
-                    {i.scopes.length > 4 && <code className="text-[9px] text-slate-500">+{i.scopes.length - 4}</code>}
+                    {i.scopes.slice(0, 4).map((s) => <code key={s} className="rounded bg-slate-950 px-1 text-xs text-slate-400">{s}</code>)}
+                    {i.scopes.length > 4 && <code className="text-xs text-slate-500">+{i.scopes.length - 4}</code>}
                   </span>
                 </span>
               </button>
@@ -62,7 +62,7 @@ export default function SsoLogin() {
               </div>
             ))}
             {step >= STEPS.length - 1 && (
-              <div className="cc-fade-up mt-3 rounded-xl bg-slate-950/70 p-3 font-mono text-[10px] text-sky-300">
+              <div className="cc-fade-up mt-3 rounded-xl bg-slate-950/70 p-3 font-mono text-xs text-sky-300">
                 {`{ "sub": "${picked.name}", "org": "${picked.org}", "scope": "${picked.scopes.join(" ")}" }`}
               </div>
             )}

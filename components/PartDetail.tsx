@@ -6,6 +6,7 @@ import {
   HEALTH_COLOR, downstreamOf, fmtDate, dueDate, jqlOf, moduleHealth, moduleName, partProgress, type Part,
 } from "@/lib/data";
 import { Ring, StatusPill } from "./ui";
+import Icon from "./Icon";
 
 const MIN = -20, MAX = 18; // 時程軸：相對本週的週數
 
@@ -34,21 +35,21 @@ export default function PartDetail({ part, index, total, onPrev, onNext }: {
         <Info k="供應商" v={part.supplier} />
         <Info k="負責人" v={part.owner} />
         <Info k="所屬模組" v={moduleName(part.module)} />
-        <Info k="健康度" v={h.level === "risk" ? "🔴 有卡關" : h.level === "warn" ? "🟠 有逾期" : "🟢 正常"} />
+        <Info k="健康度" v={h.level === "risk" ? "● 有卡關" : h.level === "warn" ? "● 有逾期" : "● 正常"} />
       </dl>
 
-      <div className="rounded-xl bg-amber-400/10 px-3 py-2 text-xs text-amber-200">📌 {part.note}</div>
+      <div className="rounded-xl bg-amber-400/10 px-3 py-2 text-xs text-amber-200"><Icon name="pin" className="h-3.5 w-3.5 align-[-2px]" /> {part.note}</div>
 
       {/* 時程甘特 */}
       <div>
         <div className="mb-2 text-xs font-medium text-slate-300">時程進度安排</div>
         <div className="relative space-y-2.5 rounded-xl bg-slate-950/50 p-3">
           <div className="absolute bottom-2 top-2 z-10 w-px bg-sky-400" style={{ left: `calc(12px + (100% - 24px) * ${pos(0) / 100})` }}>
-            <span className="absolute -top-0.5 left-1 text-[9px] text-sky-300">本週</span>
+            <span className="absolute -top-0.5 left-1 text-xs text-sky-300">本週</span>
           </div>
           {part.phases.map((ph) => (
             <div key={ph.name}>
-              <div className="mb-1 flex justify-between text-[11px]">
+              <div className="mb-1 flex justify-between text-xs">
                 <span className="text-slate-300">{ph.name}</span>
                 <span className="tabular-nums text-slate-400">{ph.pct}%</span>
               </div>
@@ -65,20 +66,20 @@ export default function PartDetail({ part, index, total, onPrev, onNext }: {
               </div>
             </div>
           ))}
-          <div className="flex justify-between pt-1 text-[9px] text-slate-500"><span>-20 週</span><span>SOP +18 週</span></div>
+          <div className="flex justify-between pt-1 text-xs text-slate-500"><span>-20 週</span><span>SOP +18 週</span></div>
         </div>
       </div>
 
       {/* Jira JQL 綁定 */}
       <div>
         <div className="mb-1 text-xs font-medium text-slate-300">Jira 即時查詢</div>
-        <code className="block rounded-lg bg-slate-950/70 px-3 py-2 font-mono text-[10px] text-sky-300">{jqlOf(part.module)}</code>
+        <code className="block rounded-lg bg-slate-950/70 px-3 py-2 font-mono text-xs text-sky-300">{jqlOf(part.module)}</code>
         <ul className="mt-2 space-y-1.5">
           {related.map((t) => (
             <li key={t.key} className="flex items-center gap-2 text-xs">
               <span className="font-mono text-slate-500">{t.key}</span>
               <span className="min-w-0 flex-1 truncate text-slate-200">{t.title}</span>
-              <span className="text-[10px] text-slate-500">{fmtDate(dueDate(t))}</span>
+              <span className="text-xs text-slate-500">{fmtDate(dueDate(t))}</span>
               <StatusPill status={t.status} />
             </li>
           ))}
@@ -106,7 +107,7 @@ export default function PartDetail({ part, index, total, onPrev, onNext }: {
 function Info({ k, v }: { k: string; v: string }) {
   return (
     <div className="rounded-lg bg-white/5 px-3 py-2">
-      <dt className="text-[10px] text-slate-500">{k}</dt>
+      <dt className="text-xs text-slate-500">{k}</dt>
       <dd className="truncate text-slate-200">{v}</dd>
     </div>
   );

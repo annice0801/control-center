@@ -9,6 +9,7 @@ import {
   type ModuleId, type StatusId, type Task,
 } from "@/lib/data";
 import { Panel, StatusPill, ToolTag } from "./ui";
+import Icon from "./Icon";
 
 // ---------- 本週到期但尚未完成 ----------
 export function DueThisWeek({ tasks, mine }: { tasks: Task[]; mine?: string }) {
@@ -23,22 +24,22 @@ export function DueThisWeek({ tasks, mine }: { tasks: Task[]; mine?: string }) {
     <Panel
       title={<>本週到期・尚未完成 <span className="ml-1 rounded-full bg-amber-400/15 px-2 text-amber-300">{list.length}</span></>}
       right={mine && (
-        <label className="flex items-center gap-1.5 text-[11px] text-slate-400">
+        <label className="flex items-center gap-1.5 text-xs text-slate-400">
           <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} className="accent-sky-500" />
           只看我（{mine}）
         </label>
       )}
     >
       <ul className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
-        {list.length === 0 && <li className="py-6 text-center text-xs text-slate-500">本週沒有未完成的到期任務 🎉</li>}
+        {list.length === 0 && <li className="py-6 text-center text-xs text-slate-500">本週沒有未完成的到期任務</li>}
         {list.map((t) => {
           const late = t.dueOffset < today;
           const isToday = t.dueOffset === today;
           return (
             <li key={t.key + t.status} onClick={() => openCard(t.key, mine ?? "訪客")}
               className={`cc-fade-up cursor-pointer rounded-xl border p-3 hover:bg-white/[0.06] ${flags[t.key] ? "border-red-500/50 bg-red-950/30" : "border-white/5 bg-white/[0.03]"}`}>
-              <div className="flex items-center gap-2 text-[11px]">
-                {flags[t.key] && <span title="阻塞中">🚩</span>}
+              <div className="flex items-center gap-2 text-xs">
+                {flags[t.key] && <span title="阻塞中" className="text-red-400"><Icon name="flag" className="h-3.5 w-3.5" /></span>}
                 <span className="font-mono text-slate-500">{t.key}</span>
                 <ToolTag tool={t.source} />
                 <span className={`ml-auto ${late ? "text-red-300" : isToday ? "text-amber-300" : "text-slate-400"}`}>
@@ -46,7 +47,7 @@ export function DueThisWeek({ tasks, mine }: { tasks: Task[]; mine?: string }) {
                 </span>
               </div>
               <div className="mt-1 text-sm text-slate-100">{t.title}</div>
-              <div className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-400">
+              <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-400">
                 <StatusPill status={t.status} />
                 <span>{t.assignee}</span>
                 <span className="truncate">· {moduleName(t.module)}</span>
@@ -76,7 +77,7 @@ export function AssigneeMatrix({ tasks }: { tasks: Task[] }) {
   const max = Math.max(1, ...people.flatMap((a) => STATUSES.map((s) => count(a, s.id))));
   const picked = cell ? filtered.filter((t) => t.assignee === cell.a && t.status === cell.s) : [];
 
-  const sel = "rounded-lg border border-white/10 bg-slate-950 px-2 py-1 text-[11px] text-slate-200";
+  const sel = "rounded-lg border border-white/10 bg-slate-950 px-2 py-1 text-xs text-slate-200";
   return (
     <Panel
       title="負責人 × 任務狀態"
@@ -90,7 +91,7 @@ export function AssigneeMatrix({ tasks }: { tasks: Task[] }) {
             <option value="all">全部來源</option>
             <option>Jira</option><option>GitLab</option><option>GitHub</option>
           </select>
-          <label className="flex items-center gap-1 text-[11px] text-slate-400">
+          <label className="flex items-center gap-1 text-xs text-slate-400">
             <input type="checkbox" checked={week} onChange={(e) => setWeek(e.target.checked)} className="accent-sky-500" />本週到期
           </label>
         </div>
@@ -103,7 +104,7 @@ export function AssigneeMatrix({ tasks }: { tasks: Task[] }) {
               <th className="w-20 px-2 text-left font-normal text-slate-500">負責人</th>
               {STATUSES.map((s) => (
                 <th key={s.id} className="px-1 font-medium" style={{ color: s.color }}>
-                  {s.label}<div className="text-[9px] font-normal text-slate-500">{s.zh}</div>
+                  {s.label}<div className="text-xs font-normal text-slate-500">{s.zh}</div>
                 </th>
               ))}
               <th className="w-12 px-1 font-normal text-slate-500">合計</th>
@@ -140,9 +141,9 @@ export function AssigneeMatrix({ tasks }: { tasks: Task[] }) {
       </div>
       {cell && (
         <div className="cc-fade-up mt-3 rounded-xl bg-slate-950/60 p-3">
-          <div className="mb-2 text-[11px] text-slate-400">
+          <div className="mb-2 text-xs text-slate-400">
             篩選：{cell.a} × <StatusPill status={cell.s} />
-            <code className="ml-2 font-mono text-[10px] text-sky-300">assignee = &quot;{cell.a}&quot; AND status = &quot;{STATUSES.find((s) => s.id === cell.s)!.label}&quot;</code>
+            <code className="ml-2 font-mono text-xs text-sky-300">assignee = &quot;{cell.a}&quot; AND status = &quot;{STATUSES.find((s) => s.id === cell.s)!.label}&quot;</code>
           </div>
           {picked.map((t) => (
             <div key={t.key} className="flex items-center gap-2 py-1 text-xs">
@@ -176,7 +177,7 @@ export function EventLog({ title = "即時事件 / Webhook 紀錄", limit = 12 }
   );
 }
 
-// ---------- 🚩 阻塞旗標收件匣（@ 我的優先） ----------
+// ---------- 阻塞旗標收件匣（@ 我的優先） ----------
 export function FlagInbox({ tasks, me }: { tasks: Task[]; me: string }) {
   const { flags, openCard, incidents } = useStore();
   const list = tasks
@@ -188,8 +189,8 @@ export function FlagInbox({ tasks, me }: { tasks: Task[]; me: string }) {
   return (
     <Panel
       className="border-red-500/30"
-      title={<>🚩 阻塞旗標 <span className="ml-1 rounded-full bg-red-500/20 px-2 text-red-200">{list.length}</span>{mineCount > 0 && <span className="ml-2 rounded-full bg-sky-500/20 px-2 text-sky-200">@{me} {mineCount}</span>}</>}
-      right={<Link href="/vendors" className="text-[11px] text-sky-300 hover:underline">外部廠商與緊急處理 →</Link>}
+      title={<><Icon name="flag" className="mr-1 h-4 w-4 align-[-3px] text-red-400" />阻塞旗標 <span className="ml-1 rounded-full bg-red-500/20 px-2 text-red-200">{list.length}</span>{mineCount > 0 && <span className="ml-2 rounded-full bg-sky-500/20 px-2 text-sky-200">@{me} {mineCount}</span>}</>}
+      right={<Link href="/vendors" className="text-xs text-sky-300 hover:underline">外部廠商與緊急處理 →</Link>}
     >
       <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         {list.map(({ t, f }) => {
@@ -198,15 +199,15 @@ export function FlagInbox({ tasks, me }: { tasks: Task[]; me: string }) {
           return (
             <li key={t.key}>
               <button onClick={() => openCard(t.key, me)} className={`w-full rounded-xl p-3 text-left hover:bg-white/[0.07] ${f.mention.includes(me) ? "bg-sky-500/10 ring-1 ring-sky-400/40" : "bg-white/[0.04]"}`}>
-                <div className="flex items-center gap-2 text-[11px]">
+                <div className="flex items-center gap-2 text-xs">
                   <span className="font-mono text-slate-500">{t.key}</span>
-                  <span className="rounded-full bg-red-500/20 px-2 text-red-200">{r.icon} {r.label}</span>
-                  {inc && <span className="rounded-full bg-amber-500/20 px-2 text-amber-200">🚨 {inc.id}</span>}
+                  <span className="rounded-full bg-red-500/20 px-2 text-red-200"><Icon name={r.icon} className="mr-1 h-3.5 w-3.5 align-[-2px]" />{r.label}</span>
+                  {inc && <span className="rounded-full bg-amber-500/20 px-2 text-amber-200"><Icon name="siren" className="h-3.5 w-3.5 align-[-2px]" /> {inc.id}</span>}
                   <span className="ml-auto text-slate-500">{fmtAgo(f.at)}</span>
                 </div>
                 <div className="mt-1 text-sm text-slate-100">{t.title}</div>
                 <p className="mt-1 line-clamp-2 text-xs text-slate-400">{f.by}：{f.note}</p>
-                <div className="mt-1 flex flex-wrap gap-1">{f.mention.map((m) => <span key={m} className={`text-[10px] ${m === me ? "text-sky-300" : "text-slate-500"}`}>@{m}</span>)}</div>
+                <div className="mt-1 flex flex-wrap gap-1">{f.mention.map((m) => <span key={m} className={`text-xs ${m === me ? "text-sky-300" : "text-slate-500"}`}>@{m}</span>)}</div>
               </button>
             </li>
           );

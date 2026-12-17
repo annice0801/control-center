@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import {
-  AUDIT_CHECKS, CHARGER_PARTS, DEALS, HEALTH_COLOR, HIRING, PEOPLE, PURCHASE_ORDERS, RELEASE, ROLES, VEHICLE_PARTS,
+  AUDIT_CHECKS, CHARGER_PARTS, DEALS, HEALTH_COLOR, HIRING, PEOPLE, PURCHASE_ORDERS, RELEASE, ROLES, UI, VEHICLE_PARTS,
   isOverdue, isThisWeek, moduleHealth, partProgress, statusOf, tasksForRole, type Part, type RoleId, type Task,
 } from "@/lib/data";
 import TopBar from "./TopBar";
+import RoleNav from "./RoleNav";
+import Icon from "./Icon";
+import AuditTrail from "./AuditTrail";
+import { PipelinePanel } from "./Delivery";
 import ThemedPage from "./ThemedPage";
 import ModuleGraph from "./ModuleGraph";
 import UnifiedWorkspace from "./UnifiedWorkspace";
@@ -24,27 +28,21 @@ export default function RoleWorkspace({ roleId }: { roleId: RoleId }) {
       <TopBar back={{ href: "/", label: "回到展間" }} themeToggle />
 
       <main className="mx-auto max-w-[1500px] space-y-4 p-4 sm:p-6">
-        {/* 職位切換 */}
-        <nav className="flex gap-1 overflow-x-auto pb-1">
-          {ROLES.map((r) => (
-            <Link key={r.id} href={`/role/${r.id}`}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs ${r.id === roleId ? "bg-sky-500/20 text-sky-200" : "text-slate-400 hover:bg-white/5"}`}>
-              {r.icon} {r.title}
-            </Link>
-          ))}
-        </nav>
+        <RoleNav current={roleId} />
 
         <header className="flex flex-wrap items-center gap-4">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 text-xl font-semibold">{role.icon}</span>
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600"><Icon name={role.icon} className="h-7 w-7 text-white" /></span>
           <div>
             <div className="text-xs text-slate-400">{role.en} · {role.person}</div>
-            <h1 className="text-2xl font-semibold">{role.title}工作台</h1>
+            <h1 className="text-2xl font-semibold">{role.title}{/[A-Za-z]$/.test(role.title) ? " " : ""}工作台</h1>
             <p className="text-sm text-slate-400">{role.desc}</p>
           </div>
           <div className="ml-auto flex flex-wrap gap-1.5">{role.tools.map((t) => <ToolTag key={t} tool={t} />)}</div>
         </header>
 
         <Kpis roleId={roleId} tasks={scoped} />
+        {roleId === "audit" && <AuditTrail limit={10} />}
+        {roleId === "sw" && <PipelinePanel compact />}
         <FlagInbox tasks={roleId === "pm" || roleId === "projm" || roleId === "gm" || roleId === "release" ? tasks : scoped} me={role.person} />
 
         {roleId === "release" ? (
@@ -74,12 +72,12 @@ function Kpis({ roleId, tasks }: { roleId: RoleId; tasks: Task[] }) {
     { label: "卡關 Blocked", value: tasks.filter((t) => t.status === "blocked").length, tone: "text-red-300" },
   ];
   const extra: Record<RoleId, { label: string; value: string | number; tone?: string }> = {
-    gm: { label: "距 SOP 量產", value: "126 天" },
-    pm: { label: "v2.4 驗收標準", value: `${RELEASE.ac.filter((a) => a.done).length}/${RELEASE.ac.length}` },
-    projm: { label: "DV 里程碑", value: "第 3 / 4 週" },
-    hw: { label: "整車零件平均", value: `${Math.round(VEHICLE_PARTS.reduce((s, p) => s + partProgress(p), 0) / VEHICLE_PARTS.length)}%` },
+    gm: { label: UI.kpi.gm.label, value: UI.kpi.gm.value },
+    pm: { label: `${RELEASE.version.replace(/\.0$/, "")} 驗收標準`, value: `${RELEASE.ac.filter((a) => a.done).length}/${RELEASE.ac.length}` },
+    projm: { label: UI.kpi.projm.label, value: UI.kpi.projm.value },
+    hw: { label: UI.kpi.hw.label, value: `${Math.round(VEHICLE_PARTS.reduce((s, p) => s + partProgress(p), 0) / VEHICLE_PARTS.length)}%` },
     sw: { label: "審查中 MR", value: tasks.filter((t) => t.status === "review").length },
-    release: { label: "v2.4.0", value: approved ? "已核准" : "待核准", tone: approved ? "text-emerald-300" : "text-amber-300" },
+    release: { label: RELEASE.version, value: approved ? "已核准" : "待核准", tone: approved ? "text-emerald-300" : "text-amber-300" },
     purchasing: { label: "高風險採購單", value: PURCHASE_ORDERS.filter((p) => p.risk === "high").length, tone: "text-red-300" },
     sales: { label: "Pipeline 金額", value: `NT$ ${(DEALS.reduce((s, d) => s + d.value, 0) / 100).toFixed(1)} 億` },
     audit: { label: "法規完成平均", value: `${Math.round(AUDIT_CHECKS.reduce((s, a) => s + a.pct, 0) / AUDIT_CHECKS.length)}%` },
@@ -93,7 +91,7 @@ function Kpis({ roleId, tasks }: { roleId: RoleId; tasks: Task[] }) {
       </div>
       {[...base, extra[roleId]].map((k) => (
         <div key={k.label} className="rounded-2xl border border-white/10 bg-slate-900/60 p-3">
-          <div className="text-[11px] text-slate-400">{k.label}</div>
+          <div className="text-xs text-slate-400">{k.label}</div>
           <div className={`mt-1 text-2xl font-semibold tabular-nums ${("tone" in k && k.tone) || "text-white"}`}>{k.value}</div>
         </div>
       ))}
@@ -110,8 +108,8 @@ function RoleSpecific({ roleId, tasks }: { roleId: RoleId; tasks: Task[] }) {
         <>
           <ModuleGraph />
           <div className="grid gap-4 lg:grid-cols-3">
-            <PartsSummary title="整車零件進度" parts={VEHICLE_PARTS} href="/explode/vehicle" />
-            <PartsSummary title="充電樁零件進度" parts={CHARGER_PARTS} href="/explode/charger" />
+            <PartsSummary {...UI.partsA} parts={VEHICLE_PARTS} />
+            <PartsSummary {...UI.partsB} parts={CHARGER_PARTS} />
             <DeptLoad />
           </div>
         </>
@@ -120,13 +118,13 @@ function RoleSpecific({ roleId, tasks }: { roleId: RoleId; tasks: Task[] }) {
       return (
         <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
           <ModuleGraph />
-          <Panel title={<span className="flex items-center gap-2"><ToolTag tool="Confluence" />v2.4 PRD 驗收標準</span>}>
+          <Panel title={<span className="flex items-center gap-2"><ToolTag tool="Confluence" />{RELEASE.version.replace(/\.0$/, "")} PRD 驗收標準</span>}>
             <ul className="space-y-2 text-xs">
               {RELEASE.ac.map((a) => (
                 <li key={a.text} className="flex gap-2"><span className={a.done ? "text-emerald-400" : "text-amber-300"}>{a.done ? "✓" : "○"}</span><span className="text-slate-300">{a.text}</span></li>
               ))}
             </ul>
-            <Link href="/release" className="mt-4 block rounded-lg bg-white/5 px-3 py-2 text-center text-xs hover:bg-white/10">前往發版工作台 →</Link>
+            <Link href="/release" className="mt-4 block rounded-lg bg-white/5 px-3 py-2 text-center text-xs hover:bg-white/10">前往{UI.industry === "金融" ? "上線" : "發版"}工作台 →</Link>
           </Panel>
         </div>
       );
@@ -143,11 +141,11 @@ function RoleSpecific({ roleId, tasks }: { roleId: RoleId; tasks: Task[] }) {
     case "hw":
       return (
         <div className="grid gap-4 lg:grid-cols-3">
-          <PartsSummary title="整車零件（點擊看分解圖）" parts={VEHICLE_PARTS} href="/explode/vehicle" />
-          <PartsSummary title="充電樁零件（點擊看分解圖）" parts={CHARGER_PARTS} href="/explode/charger" />
-          <Panel title={<span className="flex items-center gap-2"><ToolTag tool="Oracle PLM" />驗證台架排程</span>}>
+          <PartsSummary {...UI.partsA} parts={VEHICLE_PARTS} />
+          <PartsSummary {...UI.partsB} parts={CHARGER_PARTS} />
+          <Panel title={<span className="flex items-center gap-2"><ToolTag tool={UI.labsTool} />{UI.labsTitle}</span>}>
             <ul className="space-y-2 text-xs">
-              {[["電池包振動台", "週二–週四", "使用中"], ["電機 NVH 消音室", "週三", "衝突"], ["底盤剛性台架", "週五", "已預約"], ["充電槍溫升箱", "週一–週三", "使用中"]].map(([n, d, s]) => (
+              {UI.labs.map(([n, d, s]) => (
                 <li key={n} className="flex items-center justify-between rounded-lg bg-white/[0.03] px-3 py-2">
                   <span className="text-slate-200">{n}</span><span className="text-slate-500">{d}</span>
                   <span className={s === "衝突" ? "text-red-300" : "text-emerald-300"}>{s}</span>
@@ -203,13 +201,11 @@ function RoleSpecific({ roleId, tasks }: { roleId: RoleId; tasks: Task[] }) {
               ))}
             </ul>
           </Panel>
-          <Panel title="交期風險提醒（來自研發與採購）">
+          <Panel title={UI.salesTitle}>
             <ul className="space-y-2 text-xs text-slate-300">
-              <li>⚠ IGBT 功率模組延後 3 週 → 商場充電站建置可能順延</li>
-              <li>⚠ 驅動電機 NVH 卡關 → 影響整車整合測試與 SOP</li>
-              <li>✓ 充電槍溫升測試進行中，預計本週完成</li>
+              {UI.salesRisks.map((r) => <li key={r}>• {r}</li>)}
             </ul>
-            <Link href="/explode/charger" className="mt-4 block rounded-lg bg-white/5 px-3 py-2 text-center text-xs hover:bg-white/10">查看充電樁各模組時程 →</Link>
+            <Link href={UI.salesLink.href} className="mt-4 block rounded-lg bg-white/5 px-3 py-2 text-center text-xs hover:bg-white/10">{UI.salesLink.text}</Link>
           </Panel>
         </div>
       );
@@ -226,7 +222,7 @@ function RoleSpecific({ roleId, tasks }: { roleId: RoleId; tasks: Task[] }) {
               ))}
             </ul>
             <div className="mt-4 rounded-lg bg-white/[0.03] p-3 text-xs">
-              <div className="mb-1 flex items-center gap-2"><ToolTag tool="JFrog Xray" />v2.4.0 漏洞摘要</div>
+              <div className="mb-1 flex items-center gap-2"><ToolTag tool="JFrog Xray" />{RELEASE.version} 漏洞摘要</div>
               <span className="text-slate-300">Critical 0 · High {RELEASE.artifacts.reduce((s, a) => s + a.high, 0)} · Medium {RELEASE.artifacts.reduce((s, a) => s + a.medium, 0)}</span>
             </div>
           </Panel>
@@ -253,10 +249,10 @@ function RoleSpecific({ roleId, tasks }: { roleId: RoleId; tasks: Task[] }) {
   }
 }
 
-function PartsSummary({ title, parts, href }: { title: string; parts: Part[]; href: string }) {
+function PartsSummary({ title, parts, href, link }: { title: string; parts: Part[]; href: string; link: string }) {
   const { tasks } = useStore();
   return (
-    <Panel title={title} right={<Link href={href} className="text-[11px] text-sky-300 hover:underline">分解圖 →</Link>}>
+    <Panel title={title} right={<Link href={href} className="text-xs text-sky-300 hover:underline">{link}</Link>}>
       <ul className="space-y-2 text-xs">
         {parts.map((p) => {
           const lvl = moduleHealth(tasks, p.module).level;
@@ -297,13 +293,7 @@ function DeptLoad() {
 }
 
 function Milestones() {
-  const ms = [
-    { name: "設計凍結", start: 0, end: 30, pct: 100 },
-    { name: "打樣 Prototype", start: 25, end: 55, pct: 95 },
-    { name: "DV 設計驗證", start: 50, end: 72, pct: 55 },
-    { name: "PV 生產驗證", start: 70, end: 88, pct: 0 },
-    { name: "SOP 量產", start: 88, end: 100, pct: 0 },
-  ];
+  const ms = UI.milestones;
   return (
     <Panel title="專案里程碑">
       <div className="relative space-y-3">
@@ -319,7 +309,7 @@ function Milestones() {
           </div>
         ))}
       </div>
-      <p className="mt-3 text-[11px] text-slate-500">藍線 = 今天。DV 進度 55%，受「驅動電機 NVH」與「整車整合測試排程」卡關影響。</p>
+      <p className="mt-3 text-xs text-slate-500">{UI.milestoneNote}</p>
     </Panel>
   );
 }

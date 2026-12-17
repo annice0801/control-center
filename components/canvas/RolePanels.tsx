@@ -53,11 +53,11 @@ function CeoPanel({ slip, onOpenRelease }: { slip: number; onOpenRelease: () => 
       <Card title="預算燃燒率" right={<ToolTag tool="Oracle ERP" />}>
         <div className="mb-1 flex justify-between text-xs"><span className="text-slate-400">已用 NT$ {spent} 億 / {budget} 億</span><span className="text-slate-200">{Math.round((spent / budget) * 100)}%</span></div>
         <Bar pct={(spent / budget) * 100} color="#a78bfa" />
-        <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+        <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
           <div className="rounded-lg bg-white/5 p-2"><div className="text-slate-500">月燃燒</div><div className="text-slate-100">{burn} 億 / 月</div></div>
           <div className="rounded-lg bg-white/5 p-2"><div className="text-slate-500">剩餘跑道</div><div className="text-slate-100">{((budget - spent) / burn).toFixed(1)} 個月</div></div>
         </div>
-        {slip > 0 && <div className="mt-2 text-[11px] text-red-300">沙盤延後 {slip} 天 → 追加成本約 NT$ {extra} 億</div>}
+        {slip > 0 && <div className="mt-2 text-xs text-red-300">沙盤延後 {slip} 天 → 追加成本約 NT$ {extra} 億</div>}
       </Card>
       <Card title="跨部門瓶頸燈號">
         <ul className="space-y-1.5 text-xs">
@@ -69,7 +69,7 @@ function CeoPanel({ slip, onOpenRelease }: { slip: number; onOpenRelease: () => 
               <li key={d.name} className="flex items-center gap-2">
                 <span className={`h-3 w-3 rounded-full ${b ? "animate-pulse" : ""}`} style={{ background: c, boxShadow: `0 0 8px ${c}` }} />
                 <span className="flex-1 text-slate-200">{d.name}</span>
-                <span className="text-[10px] text-slate-500">{b ? `卡關 ${b}` : o ? `逾期 ${o}` : "順暢"}</span>
+                <span className="text-xs text-slate-500">{b ? `卡關 ${b}` : o ? `逾期 ${o}` : "順暢"}</span>
               </li>
             );
           })}
@@ -92,7 +92,7 @@ function PmPanel({ onOpenRelease }: { onOpenRelease: () => void }) {
         <div className="flex items-center gap-3"><Ring pct={overall} size={56} stroke={5} textClass="text-white" /><div className="text-xs text-slate-400">本週到期未完成 <b className="text-amber-300">{due.length}</b> 張</div></div>
       </Card>
       <Card title="v2.4 驗收標準" right={<ToolTag tool="Confluence" />}>
-        <ul className="space-y-1.5 text-[11px]">
+        <ul className="space-y-1.5 text-xs">
           {RELEASE.ac.map((a) => <li key={a.text} className="flex gap-1.5"><span className={a.done ? "text-emerald-400" : "text-amber-300"}>{a.done ? "✓" : "○"}</span><span className="text-slate-300">{a.text}</span></li>)}
         </ul>
       </Card>
@@ -107,7 +107,7 @@ function TechLeadPanel({ onOpenRelease }: { onOpenRelease: () => void }) {
   return (
     <div className="space-y-3">
       <Card title={`發版 ${RELEASE.version}`} right={<span className={approved ? "text-emerald-300" : "text-amber-300"}>{approved ? "已核准" : "待核准"}</span>}>
-        <ul className="space-y-1.5 text-[11px]">
+        <ul className="space-y-1.5 text-xs">
           {mrs.map((m) => (
             <li key={m.id} className="flex items-center gap-2">
               <span className="font-mono text-orange-300">{m.id}</span><span className="flex-1 truncate text-slate-300">{m.title}</span>
@@ -135,7 +135,7 @@ function DevPanel({ onSelect }: { onSelect: (m: ModuleId) => void }) {
           {me.focus!.map((m) => {
             const h = moduleHealth(tasks, m);
             return (
-              <button key={m} onClick={() => onSelect(m)} className="flex items-center gap-2 rounded-xl bg-white/5 p-2 text-left text-[11px] hover:bg-white/10">
+              <button key={m} onClick={() => onSelect(m)} className="flex items-center gap-2 rounded-xl bg-white/5 p-2 text-left text-xs hover:bg-white/10">
                 <Ring pct={h.pct} size={30} stroke={3} color={HEALTH_COLOR[h.level]} textClass="text-white" />
                 <span className="text-slate-200">{moduleName(m)}</span>
               </button>
@@ -143,10 +143,10 @@ function DevPanel({ onSelect }: { onSelect: (m: ModuleId) => void }) {
           })}
         </div>
       </Card>
-      <Card title="我的任務 · 一鍵開啟 IDE" right={<span className="text-[10px] font-normal text-slate-500">IDE MCP</span>}>
+      <Card title="我的任務 · 一鍵開啟 IDE" right={<span className="text-xs font-normal text-slate-500">IDE MCP</span>}>
         <ul className="space-y-2">
           {mine.map((t) => (
-            <li key={t.key} className="rounded-xl bg-white/[0.03] p-2 text-[11px]">
+            <li key={t.key} className="rounded-xl bg-white/[0.03] p-2 text-xs">
               <div className="flex items-center gap-1.5"><span className="font-mono text-slate-500">{t.key}</span><StatusPill status={t.status} /></div>
               <div className="mt-0.5 text-slate-200">{t.title}</div>
               <button
@@ -160,17 +160,17 @@ function DevPanel({ onSelect }: { onSelect: (m: ModuleId) => void }) {
         </ul>
       </Card>
       <Card title="歷史 PIR 事故警告">
-        <ul className="space-y-2 text-[11px]">
+        <ul className="space-y-2 text-xs">
           {PIRS.filter((p) => me.focus!.includes(p.module)).map((p) => (
             <li key={p.id} className="rounded-xl border border-amber-400/20 bg-amber-500/5 p-2">
-              <div className="flex items-center gap-1.5"><span className="font-mono text-amber-300">{p.id}</span><span className="rounded bg-red-500/20 px-1 text-[9px] text-red-300">{p.sev}</span><span className="text-slate-500">{moduleName(p.module)}</span></div>
+              <div className="flex items-center gap-1.5"><span className="font-mono text-amber-300">{p.id}</span><span className="rounded bg-red-500/20 px-1 text-xs text-red-300">{p.sev}</span><span className="text-slate-500">{moduleName(p.module)}</span></div>
               <div className="mt-0.5 text-slate-200">{p.title}</div>
-              <div className="text-[10px] text-slate-400">教訓：{p.lesson}</div>
+              <div className="text-xs text-slate-400">教訓：{p.lesson}</div>
             </li>
           ))}
         </ul>
       </Card>
-      <p className="px-1 text-[10px] text-slate-600">已依 token scope 隱藏：財務、採購、預算</p>
+      <p className="px-1 text-xs text-slate-600">已依 token scope 隱藏：財務、採購、預算</p>
     </div>
   );
 }
@@ -184,16 +184,16 @@ function ExternalPanel() {
   ];
   return (
     <div className="space-y-3">
-      <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">🔒 外部檢視 · 已脫敏，不含任何內部任務、人員或程式碼資訊</div>
+      <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">外部檢視 · 已脫敏，不含任何內部任務、人員或程式碼資訊</div>
       <Card title="合規進度">
-        <ul className="space-y-2.5 text-[11px]">
+        <ul className="space-y-2.5 text-xs">
           {AUDIT_CHECKS.map((a) => (
             <li key={a.name}><div className="mb-1 flex justify-between"><span className="text-slate-200">{a.name}</span><span className="text-slate-400">{a.pct}%</span></div><Bar pct={a.pct} color={a.pct === 100 ? "#22c55e" : "#38bdf8"} /></li>
           ))}
         </ul>
       </Card>
       <Card title="測試通過率">
-        <ul className="space-y-2.5 text-[11px]">
+        <ul className="space-y-2.5 text-xs">
           {tests.map((t) => {
             const p = Math.round((t.pass / t.total) * 1000) / 10;
             return <li key={t.name}><div className="mb-1 flex justify-between"><span className="text-slate-200">{t.name}</span><span className="text-slate-300">{p}%</span></div><Bar pct={p} color="#22c55e" /></li>;

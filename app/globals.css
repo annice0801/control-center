@@ -3,7 +3,13 @@
 @theme inline {
   --font-sans: var(--font-geist-sans), "PingFang TC", "Noto Sans TC", sans-serif;
   --font-mono: var(--font-geist-mono);
+  /* 投影可讀性：最小字級 13px（原 12px） */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
 }
+
+/* 投影模式：整體放大 12.5%，最小字 ≈ 14.6px、內文 ≈ 15.8px */
+html.cc-projector { font-size: 112.5%; }
 
 body {
   background: #05070d;

@@ -64,7 +64,7 @@ function Workspace() {
         <span className="text-slate-200">{me.name}</span>
         <span className="text-slate-500">{me.title}</span>
         <div className="hidden flex-wrap gap-1 md:flex">
-          {me.scopes.map((s) => <code key={s} className="rounded bg-slate-950 px-1.5 py-0.5 text-[10px] text-slate-400">{s}</code>)}
+          {me.scopes.map((s) => <code key={s} className="rounded bg-slate-950 px-1.5 py-0.5 text-xs text-slate-400">{s}</code>)}
         </div>
         <button onClick={() => setIdentity(null)} className="ml-auto rounded-lg border border-white/10 px-2.5 py-1 text-slate-300 hover:bg-white/10">切換身分</button>
       </div>
@@ -82,25 +82,25 @@ function Workspace() {
             />
             <div className="pointer-events-none absolute left-4 top-3">
               <div className="text-sm font-semibold">空間拓撲畫布 · EV-X1</div>
-              <div className="text-[11px] text-slate-400">拖曳旋轉 · 滾輪縮放 · 點節點看影響範圍</div>
+              <div className="text-xs text-slate-400">拖曳旋轉 · 滾輪縮放 · 點節點看影響範圍</div>
             </div>
             <div className="absolute right-3 top-3 flex gap-2">
-              <button onClick={() => setAutoRotate((a) => !a)} className="rounded-lg bg-slate-900/80 px-2.5 py-1 text-[11px] text-slate-200 backdrop-blur hover:bg-slate-800">
-                {autoRotate ? "⏸ 停止旋轉" : "⟳ 自動旋轉"}
+              <button onClick={() => setAutoRotate((a) => !a)} className="rounded-lg bg-slate-900/80 px-2.5 py-1 text-xs text-slate-200 backdrop-blur hover:bg-slate-800">
+                {autoRotate ? "停止旋轉" : "自動旋轉"}
               </button>
               {showWhatIf && (
-                <button onClick={() => setWhatIfOpen((o) => !o)} className={`rounded-lg px-2.5 py-1 text-[11px] backdrop-blur ${whatIfOpen ? "bg-amber-500 text-slate-950" : "bg-slate-900/80 text-slate-200"}`}>
+                <button onClick={() => setWhatIfOpen((o) => !o)} className={`rounded-lg px-2.5 py-1 text-xs backdrop-blur ${whatIfOpen ? "bg-amber-500 text-slate-950" : "bg-slate-900/80 text-slate-200"}`}>
                   {whatIfOpen ? "收合沙盤" : "▲ What-If 沙盤"}
                 </button>
               )}
             </div>
             {selected && !external && (
-              <div className="pointer-events-none absolute bottom-3 left-4 rounded-lg bg-slate-950/70 px-3 py-1.5 text-[11px] text-slate-300 backdrop-blur">
+              <div className="pointer-events-none absolute bottom-3 left-4 rounded-lg bg-slate-950/70 px-3 py-1.5 text-xs text-slate-300 backdrop-blur">
                 已選 <b className="text-sky-300">{moduleName(selected)}</b> → 亮起 {down.size} 個下游模組
               </div>
             )}
             {external && (
-              <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-lg bg-amber-500/15 px-3 py-1.5 text-[11px] text-amber-200 backdrop-blur">
+              <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-lg bg-amber-500/15 px-3 py-1.5 text-xs text-amber-200 backdrop-blur">
                 外部身分：內部模組節點與開發細節已隔離
               </div>
             )}

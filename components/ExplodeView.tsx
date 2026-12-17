@@ -54,7 +54,7 @@ export default function ExplodeView({ kind }: { kind: "vehicle" | "charger" }) {
               {exploded ? "組裝" : "拆解"}
             </button>
             <button onClick={() => setAuto((a) => !a)} className={`rounded-lg px-3 py-1.5 text-xs ${auto ? "bg-sky-500 text-white" : "bg-white/70 text-slate-700"}`}>
-              {auto ? "⏸ 暫停巡覽" : "▶ 自動巡覽"}
+              {auto ? "暫停巡覽" : "自動巡覽"}
             </button>
           </div>
 
@@ -94,9 +94,9 @@ export default function ExplodeView({ kind }: { kind: "vehicle" | "charger" }) {
                         style={{ left: "0%", top: `${((cy - OY) / H) * 100}%`, opacity: exploded ? 1 : 0, transitionDelay: exploded ? `${700 + i * 60}ms` : "0ms" }}
                       >
                         <Ring pct={partProgress(p)} size={30} stroke={3} color={HEALTH_COLOR[lvl]} pulse={lvl === "risk"} textClass="text-slate-700" />
-                        <span className={`text-[11px] leading-tight ${active ? "font-semibold text-slate-900" : "text-slate-600"}`}>
+                        <span className={`text-xs leading-tight ${active ? "font-semibold text-slate-900" : "text-slate-600"}`}>
                           {i + 1}. {p.name}
-                          <span className="block text-[9px] text-slate-500">（{p.sub}）</span>
+                          <span className="block text-xs text-slate-500">（{p.sub}）</span>
                         </span>
                       </button>
                     </div>

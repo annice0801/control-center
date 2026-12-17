@@ -3,17 +3,20 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { parseMentions, useStore } from "@/lib/store";
-import { PEOPLE, dueDate, fmtDate, isOverdue, moduleName } from "@/lib/data";
+import { PEOPLE, roleOf, dueDate, fmtDate, isOverdue, moduleName } from "@/lib/data";
 import {
   FLAG_REASONS, SEVERITY, VENDORS, fmtAgo, fmtTime, reasonOf, vendorOf,
   type Comment, type FlagReason, type Severity,
 } from "@/lib/collab";
 import { StatusPill, ToolTag } from "./ui";
+import RelatedDocs from "./RelatedDocs";
+import Icon from "./Icon";
 
-const QUICK_MENTION = ["林雅婷", "陳柏翰", "楊子軒", "黃冠宇", "張家豪", "王志明", "劉建宏", "吳欣怡"];
 const MAX_IMG = 3 * 1024 * 1024;
+// 常用 @ 對象：PM、專案經理、Tech Lead 與研發成員
+const quickMention = () => PEOPLE.filter((p) => ["pm", "projm", "release", "sw", "hw"].includes(p.team)).map((p) => p.name).slice(0, 8);
 
-// Jira 卡片詳情：🚩 Flag 阻塞 + @PM、留言 / 截圖 / 決策、完整歷程
+// Jira 卡片詳情：Flag 阻塞 + @PM、留言 / 截圖 / 決策、完整歷程
 export default function CardDrawer() {
   const { card, closeCard, tasks, theme } = useStore();
   const task = tasks.find((t) => t.key === card?.key);
@@ -44,6 +47,7 @@ export default function CardDrawer() {
         </header>
         <div className="flex-1 space-y-4 overflow-y-auto p-4">
           <FlagSection taskKey={task.key} by={card.by} />
+          <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-3"><RelatedDocs module={task.module} compact /></div>
           <Thread taskKey={task.key} by={card.by} />
         </div>
       </aside>
@@ -51,13 +55,13 @@ export default function CardDrawer() {
   );
 }
 
-// ---------- 🚩 Flag 阻塞 ----------
+// ---------- Flag 阻塞 ----------
 function FlagSection({ taskKey, by }: { taskKey: string; by: string }) {
   const { flags, setFlag, clearFlag, openIncident, incidents } = useStore();
   const flag = flags[taskKey];
   const [editing, setEditing] = useState(false);
   const [reason, setReason] = useState<FlagReason>("spec");
-  const [mention, setMention] = useState<string[]>(["林雅婷"]);
+  const [mention, setMention] = useState<string[]>([roleOf("pm")!.person]);
   const [vendorId, setVendorId] = useState(VENDORS[0].id);
   const [note, setNote] = useState("");
   const [resolving, setResolving] = useState(false);
@@ -71,13 +75,13 @@ function FlagSection({ taskKey, by }: { taskKey: string; by: string }) {
     return (
       <section className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4">
         <div className="flex items-center gap-2">
-          <span className="text-xl">🚩</span>
+          <Icon name="flag" className="h-6 w-6 text-red-400" />
           <div>
-            <div className="text-sm font-semibold text-red-200">阻塞中・{r.icon} {r.label}</div>
-            <div className="text-[11px] text-red-200/70">{flag.by} 標記於 {fmtTime(flag.at)}（{fmtAgo(flag.at)}）</div>
+            <div className="text-sm font-semibold text-red-200">阻塞中・<Icon name={r.icon} className="mr-1 h-3.5 w-3.5 align-[-2px]" />{r.label}</div>
+            <div className="text-xs text-red-200/70">{flag.by} 標記於 {fmtTime(flag.at)}（{fmtAgo(flag.at)}）</div>
           </div>
           <div className="ml-auto flex flex-wrap justify-end gap-1">
-            {flag.mention.map((m) => <span key={m} className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[11px] text-sky-200">@{m}</span>)}
+            {flag.mention.map((m) => <span key={m} className="rounded-full bg-sky-500/20 px-2 py-0.5 text-xs text-sky-200">@{m}</span>)}
           </div>
         </div>
         <p className="mt-2 text-sm text-slate-100">{flag.note}</p>
@@ -85,7 +89,7 @@ function FlagSection({ taskKey, by }: { taskKey: string; by: string }) {
         {v && (
           <div className="mt-3 rounded-xl bg-slate-950/60 p-3 text-xs">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-slate-100">🏭 {v.name}</span>
+              <span className="font-semibold text-slate-100"><Icon name="factory" className="h-3.5 w-3.5 align-[-2px]" /> {v.name}</span>
               <span className="text-slate-500">{v.category}</span>
               <Link href="/vendors" className="ml-auto text-sky-300 hover:underline">廠商資訊 →</Link>
             </div>
@@ -101,7 +105,7 @@ function FlagSection({ taskKey, by }: { taskKey: string; by: string }) {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {inc ? (
             <Link href="/vendors" className="rounded-lg bg-amber-500/20 px-3 py-1.5 text-xs text-amber-200 hover:bg-amber-500/30">
-              🚨 {inc.id}・{SEVERITY[inc.severity].label}・進行中 →
+              <Icon name="siren" className="h-3.5 w-3.5 align-[-2px]" /> {inc.id}・{SEVERITY[inc.severity].label}・進行中 →
             </Link>
           ) : (
             <span className="flex items-center gap-1.5">
@@ -112,12 +116,12 @@ function FlagSection({ taskKey, by }: { taskKey: string; by: string }) {
                 onClick={() => openIncident({ title: `${taskKey} ${r.label}：${flag.note.slice(0, 30)}`, severity: sev, vendorId: flag.vendorId, taskKey, by })}
                 className="rounded-lg bg-amber-500/80 px-3 py-1.5 text-xs font-medium text-slate-950 hover:bg-amber-400"
               >
-                🚨 啟動緊急處理流程
+                <Icon name="siren" className="h-3.5 w-3.5 align-[-2px]" /> 啟動緊急處理流程
               </button>
             </span>
           )}
           {!resolving ? (
-            <button onClick={() => setResolving(true)} className="ml-auto rounded-lg bg-white/10 px-3 py-1.5 text-xs hover:bg-white/20">✓ 解除 Flag</button>
+            <button onClick={() => setResolving(true)} className="ml-auto rounded-lg bg-white/10 px-3 py-1.5 text-xs hover:bg-white/20"><Icon name="check" className="h-3.5 w-3.5 align-[-2px]" /> 解除 Flag</button>
           ) : (
             <span className="flex w-full gap-2">
               <input
@@ -144,10 +148,10 @@ function FlagSection({ taskKey, by }: { taskKey: string; by: string }) {
         onClick={() => setEditing(true)}
         className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-red-400/40 bg-red-500/5 p-3 text-left hover:bg-red-500/10"
       >
-        <span className="text-xl">🚩</span>
+        <Icon name="flag" className="h-6 w-6 text-red-400" />
         <span>
           <span className="block text-sm font-semibold text-red-200">標記阻塞 Flag</span>
-          <span className="block text-[11px] text-slate-400">規格不清、等別組 API、環境異常、等外部廠商時，直接在卡片上舉紅旗並 @PM</span>
+          <span className="block text-xs text-slate-400">規格不清、等別組 API、環境異常、等外部廠商時，直接在卡片上舉紅旗並 @PM</span>
         </span>
       </button>
     );
@@ -156,18 +160,18 @@ function FlagSection({ taskKey, by }: { taskKey: string; by: string }) {
   const toggle = (n: string) => setMention((m) => (m.includes(n) ? m.filter((x) => x !== n) : [...m, n]));
   return (
     <section className="rounded-2xl border border-red-500/40 bg-red-500/5 p-4">
-      <div className="mb-2 text-sm font-semibold text-red-200">🚩 標記阻塞</div>
+      <div className="mb-2 text-sm font-semibold text-red-200"><Icon name="flag" className="h-3.5 w-3.5 align-[-2px]" /> 標記阻塞</div>
       <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
         {FLAG_REASONS.map((r) => (
           <button
             key={r.id} onClick={() => setReason(r.id)} title={r.hint}
             className={`rounded-lg px-2 py-2 text-left text-xs ${reason === r.id ? "bg-red-500/30 text-white ring-1 ring-red-400" : "bg-white/5 text-slate-300 hover:bg-white/10"}`}
           >
-            {r.icon} {r.label}
+            <Icon name={r.icon} className="mr-1 h-3.5 w-3.5 align-[-2px]" />{r.label}
           </button>
         ))}
       </div>
-      <p className="mt-1.5 text-[11px] text-slate-500">{reasonOf(reason).hint}</p>
+      <p className="mt-1.5 text-xs text-slate-500">{reasonOf(reason).hint}</p>
 
       {reason === "vendor" && (
         <label className="mt-3 block text-xs text-slate-400">
@@ -180,12 +184,12 @@ function FlagSection({ taskKey, by }: { taskKey: string; by: string }) {
 
       <div className="mt-3 text-xs text-slate-400">通知（@ 提及）</div>
       <div className="mt-1 flex flex-wrap gap-1">
-        {QUICK_MENTION.filter((n) => n !== by).map((n) => (
+        {quickMention().filter((n) => n !== by).map((n) => (
           <button
             key={n} onClick={() => toggle(n)}
-            className={`rounded-full px-2.5 py-1 text-[11px] ${mention.includes(n) ? "bg-sky-500/30 text-sky-100 ring-1 ring-sky-400" : "bg-white/5 text-slate-400 hover:bg-white/10"}`}
+            className={`rounded-full px-2.5 py-1 text-xs ${mention.includes(n) ? "bg-sky-500/30 text-sky-100 ring-1 ring-sky-400" : "bg-white/5 text-slate-400 hover:bg-white/10"}`}
           >
-            @{n}<span className="ml-1 text-[10px] text-slate-500">{PEOPLE.find((p) => p.name === n)?.title.split("・")[0]}</span>
+            @{n}<span className="ml-1 text-xs text-slate-500">{PEOPLE.find((p) => p.name === n)?.title.split("・")[0]}</span>
           </button>
         ))}
       </div>
@@ -202,7 +206,7 @@ function FlagSection({ taskKey, by }: { taskKey: string; by: string }) {
           onClick={() => { setFlag(taskKey, { reason, note: note.trim(), by, mention, vendorId: reason === "vendor" ? vendorId : undefined }); setEditing(false); setNote(""); }}
           className="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-400 disabled:opacity-40"
         >
-          🚩 標記並通知 {mention.map((m) => "@" + m).join(" ")}
+          <Icon name="flag" className="h-3.5 w-3.5 align-[-2px]" /> 標記並通知 {mention.map((m) => "@" + m).join(" ")}
         </button>
       </div>
     </section>
@@ -211,9 +215,9 @@ function FlagSection({ taskKey, by }: { taskKey: string; by: string }) {
 
 // ---------- 留言串：討論、截圖、決策、系統歷程 ----------
 type Tab = "all" | "comment" | "decision" | "image" | "system";
-const TABS: { id: Tab; label: string }[] = [
-  { id: "all", label: "全部" }, { id: "comment", label: "💬 討論" }, { id: "decision", label: "✔ 決策" },
-  { id: "image", label: "🖼 截圖" }, { id: "system", label: "⚙ 歷程" },
+const TABS: { id: Tab; label: string; icon?: string }[] = [
+  { id: "all", label: "全部" }, { id: "comment", label: "討論", icon: "chat" }, { id: "decision", label: "決策", icon: "check" },
+  { id: "image", label: "截圖", icon: "image" }, { id: "system", label: "歷程", icon: "history" },
 ];
 
 function Thread({ taskKey, by }: { taskKey: string; by: string }) {
@@ -253,13 +257,13 @@ function Thread({ taskKey, by }: { taskKey: string; by: string }) {
     <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
       <div className="flex items-center gap-2">
         <h3 className="text-sm font-semibold">Comments・討論與決策</h3>
-        <span className="text-[11px] text-slate-500">共 {mine.length} 則（含系統歷程）</span>
+        <span className="text-xs text-slate-500">共 {mine.length} 則（含系統歷程）</span>
       </div>
       <div className="mt-2 flex gap-1 overflow-x-auto">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] ${tab === t.id ? "bg-sky-500/20 text-sky-200" : "text-slate-400 hover:bg-white/5"}`}>
-            {t.label} <span className="text-slate-500">{count(t.id)}</span>
+            className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs ${tab === t.id ? "bg-sky-500/20 text-sky-200" : "text-slate-400 hover:bg-white/5"}`}>
+            {t.icon && <Icon name={t.icon} className="mr-1 h-3.5 w-3.5 align-[-2px]" />}{t.label} <span className="text-slate-500">{count(t.id)}</span>
           </button>
         ))}
       </div>
@@ -284,20 +288,20 @@ function Thread({ taskKey, by }: { taskKey: string; by: string }) {
               <span key={i} className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src} alt="附件預覽" className="h-16 w-24 rounded-lg object-cover ring-1 ring-white/10" />
-                <button onClick={() => setImages((im) => im.filter((_, j) => j !== i))} className="absolute -right-1.5 -top-1.5 h-5 w-5 rounded-full bg-slate-700 text-[10px]">✕</button>
+                <button onClick={() => setImages((im) => im.filter((_, j) => j !== i))} className="absolute -right-1.5 -top-1.5 h-5 w-5 rounded-full bg-slate-700 text-xs">✕</button>
               </span>
             ))}
           </div>
         )}
-        {err && <p className="mb-2 text-[11px] text-red-300">{err}</p>}
+        {err && <p className="mb-2 text-xs text-red-300">{err}</p>}
         <div className="flex flex-wrap items-center gap-1.5">
-          {QUICK_MENTION.filter((n) => n !== by).slice(0, 4).map((n) => (
+          {quickMention().filter((n) => n !== by).slice(0, 4).map((n) => (
             <button key={n} onClick={() => setText((t) => (t.includes("@" + n) ? t : `${t}${t && !t.endsWith(" ") ? " " : ""}@${n} `))}
-              className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-slate-400 hover:bg-white/10">@{n}</button>
+              className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-slate-400 hover:bg-white/10">@{n}</button>
           ))}
           <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ""; }} />
-          <button onClick={() => fileRef.current?.click()} className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-white/10">🖼 附加截圖</button>
-          <label className="ml-auto flex items-center gap-1 text-[11px] text-amber-200">
+          <button onClick={() => fileRef.current?.click()} className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-slate-300 hover:bg-white/10"><Icon name="image" className="h-3.5 w-3.5 align-[-2px]" /> 附加截圖</button>
+          <label className="ml-auto flex items-center gap-1 text-xs text-amber-200">
             <input type="checkbox" checked={decision} onChange={(e) => setDecision(e.target.checked)} className="accent-amber-400" />
             標記為決策
           </label>
@@ -307,8 +311,8 @@ function Thread({ taskKey, by }: { taskKey: string; by: string }) {
           </button>
         </div>
       </div>
-      <p className="mt-3 rounded-lg bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-200/90">
-        📌 討論、截圖與決策都留在這張卡片，不會像在 LINE 群組那樣被洗掉；狀態變更、旗標與緊急處理也會自動寫入歷程，方便日後追溯與稽核。
+      <p className="mt-3 rounded-lg bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200/90">
+        討論、截圖與決策都留在這張卡片，不會像在 LINE 群組那樣被洗掉；狀態變更、旗標與緊急處理也會自動寫入歷程，方便日後追溯與稽核。
       </p>
 
       {zoom && (
@@ -324,8 +328,8 @@ function Thread({ taskKey, by }: { taskKey: string; by: string }) {
 function Item({ c, onZoom, onDecision }: { c: Comment; onZoom: (s: string) => void; onDecision: () => void }) {
   if (c.kind === "system") {
     return (
-      <li className="flex items-start gap-2 pl-1 text-[11px] text-slate-500">
-        <span className="mt-0.5">⚙</span>
+      <li className="flex items-start gap-2 pl-1 text-xs text-slate-500">
+        <Icon name="history" className="mt-0.5 h-3.5 w-3.5" />
         <span className="flex-1">{c.text}</span>
         <span className="shrink-0 font-mono" title={fmtTime(c.at)}>{fmtAgo(c.at)}</span>
       </li>
@@ -334,11 +338,11 @@ function Item({ c, onZoom, onDecision }: { c: Comment; onZoom: (s: string) => vo
   const decision = c.kind === "decision";
   return (
     <li className={`rounded-xl p-3 ${decision ? "border border-amber-400/50 bg-amber-400/10" : "bg-white/[0.04]"}`}>
-      <div className="flex items-center gap-2 text-[11px]">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-[10px] font-semibold text-white">{c.author.slice(0, 1)}</span>
+      <div className="flex items-center gap-2 text-xs">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-xs font-semibold text-white">{c.author.slice(0, 1)}</span>
         <span className="font-medium text-slate-200">{c.author}</span>
         <span className="text-slate-500">{PEOPLE.find((p) => p.name === c.author)?.title}</span>
-        {decision && <span className="rounded-full bg-amber-400/90 px-2 py-0.5 text-[10px] font-semibold text-slate-950">✔ 決策</span>}
+        {decision && <span className="rounded-full bg-amber-400/90 px-2 py-0.5 text-xs font-semibold text-slate-950">決策</span>}
         <span className="ml-auto font-mono text-slate-500" title={fmtTime(c.at)}>{fmtAgo(c.at)}</span>
       </div>
       {c.text && <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-slate-200"><Mentioned text={c.text} /></p>}
@@ -353,7 +357,7 @@ function Item({ c, onZoom, onDecision }: { c: Comment; onZoom: (s: string) => vo
         </div>
       )}
       <div className="mt-1.5 flex justify-end">
-        <button onClick={onDecision} className="text-[10px] text-slate-500 hover:text-amber-200">{decision ? "取消決策" : "標記為決策"}</button>
+        <button onClick={onDecision} className="text-xs text-slate-500 hover:text-amber-200">{decision ? "取消決策" : "標記為決策"}</button>
       </div>
     </li>
   );

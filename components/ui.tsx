@@ -17,7 +17,7 @@ export function Ring({
           strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} style={{ transition: "stroke-dashoffset .6s ease" }}
         />
       </svg>
-      <span className={`absolute font-semibold tabular-nums ${size < 36 ? "text-[8px]" : "text-[10px]"} ${textClass}`}>{children ?? `${pct}%`}</span>
+      <span className={`absolute font-semibold tabular-nums ${size < 36 ? "text-xs" : "text-xs"} ${textClass}`}>{children ?? `${pct}%`}</span>
     </div>
   );
 }
@@ -42,7 +42,7 @@ export function StatusPill({ status }: { status: StatusId }) {
   const s = statusOf(status);
   return (
     <span
-      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
+      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
       style={{ background: s.color + "22", color: s.color }}
     >
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: s.color }} />
@@ -61,7 +61,7 @@ export const TOOL_COLOR: Record<string, string> = {
 export function ToolTag({ tool }: { tool: string }) {
   const c = TOOL_COLOR[tool] ?? "#94a3b8";
   return (
-    <span className="inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-medium" style={{ background: c + "22", color: c }}>
+    <span className="inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-xs font-medium" style={{ background: c + "22", color: c }}>
       {tool}
     </span>
   );

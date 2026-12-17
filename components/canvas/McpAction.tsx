@@ -65,20 +65,20 @@ export default function McpAction({ module, slip = 0 }: { module: ModuleId; slip
         onClick={run} disabled={!!steps && total === null}
         className={`w-full rounded-xl bg-gradient-to-r ${tone} px-3 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60`}
       >
-        ⚡ 一鍵啟動{kind === "規格確認" ? "規格確認" : "解決"}流程
+        一鍵啟動{kind === "規格確認" ? "規格確認" : "解決"}流程
       </button>
-      <p className="mt-1.5 text-[10px] text-slate-500">Jira 建單 + Confluence 掛流程圖 + GitLab 開分支 + 通知 Tech Lead</p>
+      <p className="mt-1.5 text-xs text-slate-500">Jira 建單 + Confluence 掛流程圖 + GitLab 開分支 + 通知 Tech Lead</p>
       {steps && (
         <ul className="mt-2 space-y-1.5">
           {steps.map((s) => (
-            <li key={s.tool} className="flex items-start gap-2 text-[11px]">
+            <li key={s.tool} className="flex items-start gap-2 text-xs">
               <span className={s.ms ? "text-emerald-400" : "animate-pulse text-slate-500"}>{s.ms ? "✓" : "◌"}</span>
               <ToolTag tool={s.tool} />
               <span className="min-w-0 flex-1 text-slate-300">{s.text}</span>
-              {s.ms && <span className="font-mono text-[10px] text-slate-500">{s.ms}ms</span>}
+              {s.ms && <span className="font-mono text-xs text-slate-500">{s.ms}ms</span>}
             </li>
           ))}
-          {total !== null && <li className="cc-fade-up pt-1 text-[11px] font-medium text-emerald-300">全部完成，耗時 {(total / 1000).toFixed(2)} 秒（4 個 MCP 呼叫並行）</li>}
+          {total !== null && <li className="cc-fade-up pt-1 text-xs font-medium text-emerald-300">全部完成，耗時 {(total / 1000).toFixed(2)} 秒（4 個 MCP 呼叫並行）</li>}
         </ul>
       )}
     </div>

@@ -1,4 +1,5 @@
 import { getDb, isColl } from "@/lib/mongo";
+import { isIndustry } from "@/lib/industry";
 
 const MAX_BYTES = 12 * 1024 * 1024; // 留言截圖以 data URL 存放，單筆上限 12 MB（MongoDB 單文件上限 16 MB）
 
@@ -18,7 +19,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/db/[coll]">) {
   if (!okId) return Response.json({ error: "bad id" }, { status: 400 });
 
   try {
-    const col = (await getDb()).collection<{ _id: string | number }>(coll);
+    const ind = new URL(req.url).searchParams.get("ind");
+    const col = (await getDb(isIndustry(ind) ? ind : "ev")).collection<{ _id: string | number }>(coll);
     if (body.op === "delete") {
       await col.deleteOne({ _id: body.id });
     } else if (body.op === "upsert" && body.doc && typeof body.doc === "object" && !Array.isArray(body.doc)) {
